@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -195,13 +195,17 @@
             text-align: center;
         }
 
+        /* Map image: box always matches the image's own size/aspect ratio,
+           and max-width is shared across every floor page so all maps
+           display at the same scale. */
         main img {
             width: 100%;
-            height: 300px;
+            max-width: 850px;
+            height: auto;
+            display: block;
             border: 2px dashed var(--color-placeholder-border);
             border-radius: 10px;
-            object-fit: contain;
-            margin-top: 20px;
+            margin: 20px auto 0;
             background: var(--color-placeholder-bg);
         }
 
@@ -272,7 +276,7 @@
                         <a href="Second_Floor.html">Second Floor</a>
                         <a href="Third_Floor.html">Third Floor</a>
                         <a href="Fourth_Floor.html">Fourth Floor</a>
-                         <a href="XL.html">CSE Society</a>
+                        <a href="XL.html">CSE Society</a>
                     </ul>
                 </div>
 
@@ -286,8 +290,7 @@
             <main>
 
                 <h3>Ground Floor</h3>
-
-                <img src="/Floors/G.F.jpeg" alt="G.F">
+                <img src="Floors/G.F.jpeg" alt="G.F">
 
             </main>
 
@@ -300,7 +303,7 @@
                 <p>
                 <ul>
                     <li>Main Entry/Exit</li>
-                    
+
                     <li>Nearby Access to Corridor</li>
 
                     <li>Dept. of BBA</li>

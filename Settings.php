@@ -9,7 +9,7 @@ $me = currentUser();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Settings</title>
 
     <!-- Apply saved/preferred theme BEFORE first paint, to avoid a flash of the wrong theme -->
     <script>
@@ -23,81 +23,96 @@ $me = currentUser();
     <link rel="stylesheet" href="theme.css">
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
 
-body{
-    background:var(--color-app-bg);
-    display:flex;
-    min-height:100vh;
+body {
+    background: var(--color-app-bg);
+    display: flex;
+    min-height: 100vh;
 }
 
-img{
-    position:fixed;
-    top:20px;
-    left:20px;
-    width:180px;
-    z-index:1000;
+aside {
+    width: 250px;
+    background: var(--color-sidebar-bg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-aside{
-    width:250px;
-    min-height:100vh;
-    background:var(--color-sidebar-bg);
-    padding:140px 20px 20px;
-    position:fixed;
-    left:0;
-    top:0;
+.logo {
+    text-align: center;
+    margin-bottom: 25px;
 }
 
-aside nav{
-     width: 230px;
-            background: var(--color-sidebar-bg);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-aside nav a{
-    text-decoration:none;
-    color:white;
-    background:var(--color-sidebar-item-bg);
-    padding:12px 15px;
-    border-radius:8px;
-    font-size:18px;
-    transition:.3s;
-    position:relative;
-    display:inline-block;
+nav a {
+    text-decoration: none;
+    color: white;
+    background: var(--color-sidebar-item-bg);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 18px;
+    transition: .3s;
+    position: relative;
 }
 
-aside nav a:hover{
-    background:var(--color-icon-btn-bg);
-    color:var(--color-app-bg);
+nav a:hover {
+    background: white;
+    color: black;
 }
 
-.nav-badge{
-    position:absolute;
-    right:12px;
-    top:50%;
-    transform:translateY(-50%);
-    background:var(--color-danger);
-    color:white;
-    font-size:12px;
-    font-weight:bold;
-    padding:2px 8px;
-    border-radius:999px;
-    display:none;
+nav a.active {
+    background: var(--color-icon-btn-bg);
+    color: var(--color-app-bg);
+    font-weight: bold;
 }
 
-main{
-    margin-left:270px;
-    width:100%;
-    padding:30px;
+.nav-badge {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--color-danger);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: none;
+}
+
+.logout button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-danger);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.logout button:hover {
+    background: var(--color-danger-hover);
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    padding: 30px;
 }
 
 main input[type="text"]:first-child{
@@ -173,21 +188,11 @@ button:hover{
         flex-direction:column;
     }
 
-    img{
-        position:static;
-        display:block;
-        margin:20px auto;
-    }
-
     aside{
-        position:static;
         width:100%;
-        min-height:auto;
-        padding:20px;
     }
 
     main{
-        margin-left:0;
         padding:20px;
     }
 }
@@ -197,25 +202,35 @@ button:hover{
 
 <body>
 
-    <img src="cmpLOGO.jpeg" alt="" width="180">
     <aside>
-        <nav>
-        <a href="Home_Feed.php">Home Feed</a>
-        <br>
-        <a href="Create_Post.php">Post an Item</a>
-        <br>
-        <a href="University_Map.html">University Map</a>
-        <br>
-        <a href="Messages.php">Messages</a>
-        <br>
-        <a href="profiledashboard.php">Profile</a>
-        <br>
-        <a href="Settings.php">Settings</a>
-        <br>
-        <a href="Notifications.php">Notifications <span class="nav-badge" id="navBadge"><?php echo unreadNotificationCount($me['id']); ?></span></a>
 
-        </nav>
+        <div>
+
+            <div class="logo">
+                <img src="cmpLOGO.jpeg" width="180">
+            </div>
+
+            <nav>
+                <a href="Home_Feed.php">Home Feed</a>
+                <a href="Create_Post.php">Post an Item</a>
+                <a href="University_Map.html">University Map</a>
+                <a href="Messages.php">Messages</a>
+                <a href="friends.php">Friends</a>
+                <a href="profiledashboard.php">Profile</a>
+                <a href="Settings.php">Settings</a>
+                <a href="Notifications.php">Notifications <span class="nav-badge" id="navBadge">0</span></a>
+            </nav>
+
+        </div>
+
+        <div class="logout">
+            <form action="api/logout.php" method="post" onsubmit="return confirm('Are you sure you want to logout?');">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+
     </aside>
+
     <main>
          <form id="settingsForm">
         <input type="text" placeholder="Search anything...">
@@ -263,7 +278,23 @@ button:hover{
         <input type="text" id="batch" placeholder="Batch" value="<?php echo htmlspecialchars($me['batch'] ?? ''); ?>">
         <br>
 
-     <p style="margin-top:20px;"><a href="Forget_Password.php">Change Password</a></p>
+   <a href="Forget_Password.php" style="
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:20px;
+    margin-bottom:20px;
+    padding:10px 16px;
+    background:var(--color-sidebar-item-bg);
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:14px;
+    transition:.3s;
+" onmouseover="this.style.background='var(--color-app-bg)'" onmouseout="this.style.background='var(--color-sidebar-item-bg)'">
+    🔒 Change Password
+</a>
 
         <button type="submit">Save Changes</button>
 
@@ -272,7 +303,28 @@ button:hover{
     </main>
     <script>
 
+        async function updateNavBadge() {
+            try {
+                const res = await fetch("api/notifications_list.php");
+                const data = await res.json();
+                const navBadge = document.getElementById("navBadge");
+                if (navBadge && data.success) {
+                    navBadge.textContent = data.unreadCount;
+                    navBadge.style.display = data.unreadCount === 0 ? "none" : "inline-block";
+                }
+            } catch (e) { /* non-fatal */ }
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("nav a").forEach(function (link) {
+    const currentPage = window.location.pathname.split("/").pop();
+    const linkPage = link.getAttribute("href").split("/").pop();
+    if (linkPage === currentPage) {
+        link.classList.add("active");
+    }
+});
+
+            updateNavBadge();
 
             const form = document.getElementById("settingsForm");
             const search = document.querySelector('main input[type="text"]:first-of-type');

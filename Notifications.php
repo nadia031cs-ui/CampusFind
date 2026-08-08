@@ -317,6 +317,7 @@ $me = currentUser();
                 <a href="Create_Post.php">Post an Item</a>
                 <a href="University_Map.html">University Map</a>
                 <a href="Messages.php">Messages</a>
+                <a href="friends.php">Friends</a>
                 <a href="profiledashboard.php">Profile</a>
                 <a href="Settings.php">Settings</a>
                 <a href="Notifications.php" class="active">Notifications <span class="nav-badge" id="navBadge"><?php echo unreadNotificationCount($me['id']); ?></span>

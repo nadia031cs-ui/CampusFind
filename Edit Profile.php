@@ -340,7 +340,7 @@ $me = currentUser();
                 <div class="full">
                     <label>Profile Picture</label>
 
-                    <input type="file" id="profilePhoto" accept="image/*">
+                    <input type="file" id="profilePhoto" name="photo" accept="image/*">
 
                     <br><br>
 
@@ -456,20 +456,22 @@ $me = currentUser();
             const email = document.getElementById("email");
             const batch = document.getElementById("batch");
             const phone = document.getElementById("phone");
+            const saveBtn = document.getElementById("saveBtn");
 
             semester.value = <?php echo json_encode($me['semester'] ?: 'Semester 1'); ?> || "Semester 1";
             department.value = <?php echo json_encode($me['department'] ?: 'CSE'); ?> || "CSE";
 
-            let selectedPhotoFile = null;
+            let selectedPhotoDataUrl = null;
 
             profilePhoto.addEventListener("change", function () {
                 const file = profilePhoto.files[0];
                 if (!file) return;
-                selectedPhotoFile = file;
+                console.log("Photo selected:", file.name, file.type, file.size + " bytes");
                 compressImage(file, 400, 0.8).then(function (dataUrl) {
+                    selectedPhotoDataUrl = dataUrl;
                     previewImage.src = dataUrl;
                 }).catch(function () {
-                    alert("Couldn't preview that image.");
+                    alert("Couldn't read that image. Please try a different photo (JPEG, PNG, or WEBP).");
                 });
             });
 
@@ -501,18 +503,50 @@ $me = currentUser();
                 formData.append("email", email.value.trim());
                 formData.append("batch", batch.value.trim());
                 formData.append("phone", phone.value.trim());
-                if (selectedPhotoFile) formData.append("photo", selectedPhotoFile);
+                if (selectedPhotoDataUrl) formData.append("photo", selectedPhotoDataUrl);
 
-                const res = await fetch("api/profile_update.php", { method: "POST", body: formData });
-                const result = await res.json();
-
-                if (!result.success) {
-                    alert(result.message || "Couldn't save changes.");
-                    return;
+                // Debug: confirm exactly what's in the FormData before it's sent
+                for (const pair of formData.entries()) {
+                    console.log("FormData ->", pair[0], typeof pair[1] === "string" && pair[1].length > 100 ? `[dataURL, ${pair[1].length} chars]` : pair[1]);
                 }
 
-                alert("Profile updated successfully!");
-                window.location.href = "profiledashboard.php";
+                saveBtn.disabled = true;
+                saveBtn.textContent = "Saving...";
+
+                let rawText = "";
+
+                try {
+                    const res = await fetch("api/profile_update.php", { method: "POST", body: formData });
+
+                    // Read as text FIRST so a non-JSON response (PHP warning/fatal
+                    // printed before the JSON) is visible instead of throwing an
+                    // uncaught, silent parse error.
+                    rawText = await res.text();
+
+                    let result;
+                    try {
+                        result = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        console.error("Server did not return valid JSON. Raw response:\n", rawText);
+                        alert("Server error while saving. Check the browser console for details, or ask the developer to check the PHP error log.");
+                        return;
+                    }
+
+                    if (!res.ok || !result.success) {
+                        alert(result.message || `Couldn't save changes. (HTTP ${res.status})`);
+                        return;
+                    }
+
+                    alert("Profile updated successfully!");
+                    window.location.href = "profiledashboard.php";
+
+                } catch (networkErr) {
+                    console.error("Network/fetch error:", networkErr);
+                    alert("Couldn't reach the server. Check your connection and try again.");
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Save Changes";
+                }
 
             });
 

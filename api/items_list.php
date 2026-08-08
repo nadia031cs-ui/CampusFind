@@ -8,7 +8,8 @@ $keyword = trim($_GET['q'] ?? '');
 
 $sql = 'SELECT items.id, items.description, items.location, items.item_date, items.item_type,
                items.image_path, items.likes_count, items.created_at,
-               users.id AS user_id, users.full_name AS username, users.photo AS profile_image
+               users.id AS user_id, users.full_name AS username, users.photo AS profile_image,
+               (SELECT COUNT(*) FROM comments WHERE comments.item_id = items.id) AS comments_count
         FROM items
         JOIN users ON users.id = items.user_id';
 $params = [];
@@ -41,6 +42,7 @@ $items = array_map(function ($row) use ($likedIds) {
         'itemType'    => h($row['item_type']),
         'image'       => $row['image_path'] ? h($row['image_path']) : null,
         'likes'       => (int) $row['likes_count'],
+        'commentsCount' => (int) $row['comments_count'],
         'likedByMe'   => in_array((int) $row['id'], $likedIds, true),
         'createdAt'   => $row['created_at'],
     ];

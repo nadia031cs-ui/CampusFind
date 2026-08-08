@@ -72,6 +72,11 @@ $me = currentUser();
             color: var(--color-card-text);
             transform: translateX(5px);
         }
+        nav a.active {
+    background: var(--color-icon-btn-bg);
+    color: var(--color-app-bg);
+    font-weight: bold;
+}
 
         /* Main */
 
@@ -357,6 +362,15 @@ $me = currentUser();
         // Real users now (api/friends_search.php + api/friends_request_send.php)
         // instead of the old hardcoded 7-user list.
 
+        // Highlight the current page's nav link
+        document.querySelectorAll("nav a").forEach(function (link) {
+            const currentPage = window.location.pathname.split("/").pop();
+            const linkPage = link.getAttribute("href").split("/").pop();
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+            }
+        });
+
         const topSearch = document.getElementById("topSearch");
         const topSearchBtn = document.getElementById("topSearchBtn");
         const emailInput = document.getElementById("emailInput");
@@ -436,7 +450,6 @@ $me = currentUser();
 
         searchUsers();
     </script>
-
 </body>
 
 </html>

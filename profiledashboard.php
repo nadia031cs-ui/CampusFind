@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/notifications.php';
 requireLogin();
 $me = currentUser();
 
@@ -86,11 +86,31 @@ $myPosts = $postsStmt->fetchAll();
             border-radius: 8px;
             font-size: 18px;
             transition: .3s;
+            position: relative;
         }
 
         nav a:hover {
             background: var(--color-icon-btn-bg);
             color: var(--color-app-bg);
+        }
+        nav a.active {
+    background: var(--color-icon-btn-bg);
+    color: var(--color-app-bg);
+    font-weight: bold;
+}
+
+        .nav-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--color-danger);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: none;
         }
 
         .logout button {
@@ -326,9 +346,10 @@ $myPosts = $postsStmt->fetchAll();
                 <a href="Create_Post.php">Post an Item</a>
                 <a href="University_Map.html">University Map</a>
                 <a href="Messages.php">Messages</a>
+                <a href="friends.php">Friends</a>
                 <a href="profiledashboard.php">Profile</a>
                 <a href="Settings.php">Settings</a>
-                <a href="Notifications.php">Notifications</a>
+                <a href="Notifications.php">Notifications <span class="nav-badge" id="navBadge">0</span></a>
             </nav>
 
         </div>
@@ -410,18 +431,6 @@ $myPosts = $postsStmt->fetchAll();
 
             </div>
 
-            <div class="posts">
-
-                <h3>My Posts</h3>
-
-                <select id="AllPosts">
-                    <option>All Posts</option>
-                    <option>Lost Items</option>
-                    <option>Found Items</option>
-                </select>
-
-            </div>
-
             <div id="myPostsContainer">
                 <?php if (empty($myPosts)): ?>
                     <h3>No Posts Yet</h3>
@@ -445,7 +454,28 @@ $myPosts = $postsStmt->fetchAll();
 
     <script>
 
+        async function updateNavBadge() {
+            try {
+                const res = await fetch("api/notifications_list.php");
+                const data = await res.json();
+                const navBadge = document.getElementById("navBadge");
+                if (navBadge && data.success) {
+                    navBadge.textContent = data.unreadCount;
+                    navBadge.style.display = data.unreadCount === 0 ? "none" : "inline-block";
+                }
+            } catch (e) { /* non-fatal */ }
+        }
+
         document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("nav a").forEach(function (link) {
+    const currentPage = window.location.pathname.split("/").pop();
+    const linkPage = link.getAttribute("href").split("/").pop();
+    if (linkPage === currentPage) {
+        link.classList.add("active");
+    }
+});
+
+            updateNavBadge();
 
             const logoutBtn = document.querySelector(".logout button");
             const navLinks = document.querySelectorAll("nav a");

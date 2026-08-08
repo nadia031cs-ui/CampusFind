@@ -73,6 +73,11 @@ $me = currentUser();
             background: white;
             color: black;
         }
+        nav a.active {
+    background: var(--color-icon-btn-bg);
+    color: var(--color-app-bg);
+    font-weight: bold;
+}
 
         main {
             flex: 1;
@@ -276,6 +281,15 @@ $me = currentUser();
         // Real friends now (api/friends_list.php + api/friends_remove.php)
         // instead of the old hardcoded/localStorage seed list.
 
+        // Highlight the current page's nav link
+        document.querySelectorAll("nav a").forEach(function (link) {
+            const currentPage = window.location.pathname.split("/").pop();
+            const linkPage = link.getAttribute("href").split("/").pop();
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+            }
+        });
+
         let friends = [];
 
         const tbody = document.getElementById("friendsTable");
@@ -355,7 +369,6 @@ $me = currentUser();
 
         loadFriends();
     </script>
-
 </body>
 
 </html>

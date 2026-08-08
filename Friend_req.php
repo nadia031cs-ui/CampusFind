@@ -72,6 +72,14 @@ $me = currentUser();
             color: var(--color-card-text);
         }
 
+        nav a.active {
+    background: var(--color-icon-btn-bg);
+    color: var(--color-app-bg);
+    font-weight: bold;
+}
+
+
+
         /* Main */
 
         main {
@@ -308,10 +316,19 @@ $me = currentUser();
 
     </main>
 
-    <script>
+   <script>
         // Real, DB-backed friend requests now (api/friends_requests_list.php,
         // api/friends_request_accept.php, api/friends_request_decline.php)
         // instead of the old seeded-fake-users localStorage version.
+
+        // Highlight the current page's nav link
+        document.querySelectorAll("nav a").forEach(function (link) {
+            const currentPage = window.location.pathname.split("/").pop();
+            const linkPage = link.getAttribute("href").split("/").pop();
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+            }
+        });
 
         let requests = [];
 

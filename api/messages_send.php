@@ -18,40 +18,43 @@ if (!areFriends($myId, $receiverId)) {
     exit;
 }
 
+// Image handling: the client compresses the picked image client-side (canvas)
+// and sends it as a base64 data URL in a regular POST field named "image" —
+// same pattern as items_create.php / profile_update.php. No GD needed here.
 $imagePath = null;
-if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-    $tmpPath = $_FILES['image']['tmp_name'];
-    $info = @getimagesize($tmpPath);
-    if ($info === false) {
-        echo json_encode(['success' => false, 'message' => "Couldn't process that image."]);
+if (!empty($_POST['image'])) {
+    $dataUrl = trim($_POST['image']);
+
+    if (!preg_match('/^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+\/]+={0,2})$/', $dataUrl, $matches)) {
+        echo json_encode(['success' => false, 'message' => "Invalid image format. Please try a different photo."]);
         exit;
     }
-    [$origW, $origH, $type] = $info;
-    $maxWidth = 800;
-    $newW = $origW > $maxWidth ? $maxWidth : $origW;
-    $newH = $origW > $maxWidth ? (int) round($origH * ($maxWidth / $origW)) : $origH;
 
-    switch ($type) {
-        case IMAGETYPE_JPEG: $src = imagecreatefromjpeg($tmpPath); break;
-        case IMAGETYPE_PNG:  $src = imagecreatefrompng($tmpPath);  break;
-        case IMAGETYPE_GIF:  $src = imagecreatefromgif($tmpPath);  break;
-        case IMAGETYPE_WEBP: $src = imagecreatefromwebp($tmpPath); break;
-        default:
-            echo json_encode(['success' => false, 'message' => 'Unsupported image type.']);
-            exit;
+    // Cap on the encoded string length (~5MB decoded, base64 adds ~33%)
+    $maxEncodedLength = 7 * 1024 * 1024;
+    if (strlen($dataUrl) > $maxEncodedLength) {
+        echo json_encode(['success' => false, 'message' => 'Image is too large. Please choose a smaller photo.']);
+        exit;
     }
 
-    $dst = imagecreatetruecolor($newW, $newH);
-    imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+    $imageData = base64_decode($matches[2], true);
+    if ($imageData === false) {
+        echo json_encode(['success' => false, 'message' => "Couldn't process that image. Please try a different photo."]);
+        exit;
+    }
+
+    $uploadDir = __DIR__ . '/../uploads/messages/';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0755, true);
+    }
 
     $filename = 'msg_' . time() . '_' . bin2hex(random_bytes(4)) . '.jpg';
-    $destPath = __DIR__ . '/../uploads/messages/' . $filename;
-    if (!is_dir(__DIR__ . '/../uploads/messages')) {
-        mkdir(__DIR__ . '/../uploads/messages', 0755, true);
+    $destPath = $uploadDir . $filename;
+
+    if (file_put_contents($destPath, $imageData) === false) {
+        echo json_encode(['success' => false, 'message' => "Couldn't save the image. Please try again."]);
+        exit;
     }
-    imagejpeg($dst, $destPath, 70);
-    imagedestroy($src);
-    imagedestroy($dst);
 
     $imagePath = 'uploads/messages/' . $filename;
 }

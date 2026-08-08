@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Second Floor</title>
+    <title>Fourth Floor</title>
 
     <!-- Apply saved/preferred theme BEFORE first paint, to avoid a flash of the wrong theme -->
     <script>
@@ -59,6 +59,13 @@
 
         .menu-btn:hover {
             transform: scale(1.08);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 1001;
         }
 
         .navbar {
@@ -188,13 +195,17 @@
             text-align: center;
         }
 
+        /* Map image: box always matches the image's own size/aspect ratio,
+           and max-width is shared across every floor page so all maps
+           display at the same scale. */
         main img {
             width: 100%;
-            height: 500px;
+            max-width: 850px;
+            height: auto;
+            display: block;
             border: 2px dashed var(--color-placeholder-border);
             border-radius: 10px;
-            object-fit: contain;
-            margin-top: 20px;
+            margin: 20px auto 0;
             background: var(--color-placeholder-bg);
         }
 
@@ -228,6 +239,8 @@
     <div class="menu-btn" onclick="toggleMenu()">
         ☰
     </div>
+
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
 
     <div class="navbar" id="navbar">
 
@@ -278,7 +291,7 @@
 
                 <h3>Fourth Floor</h3>
 
-                <img src="/Floors/F4.jpeg" alt="Fourth Floor Map">
+                <img src="Floors/F4.jpeg" alt="Fourth Floor Map">
 
             </main>
 
@@ -312,6 +325,8 @@
         </div>
 
     </div>
+
+    <script src="theme.js"></script>
 
     <script>
         function toggleMenu() {

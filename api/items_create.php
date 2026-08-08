@@ -24,40 +24,48 @@ if (!in_array($itemType, $validTypes, true)) { echo json_encode(['success' => fa
 
 $imagePath = null;
 
-if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-    $tmpPath = $_FILES['image']['tmp_name'];
-    $info = @getimagesize($tmpPath);
-    if ($info === false) {
-        echo json_encode(['success' => false, 'message' => "Couldn't process that image. Please try a different photo."]);
+// The frontend compresses the picked image client-side (canvas) and sends it
+// as a base64 data URL in a regular POST field named "image" — NOT as a
+// multipart file upload. So we read it from $_POST, not $_FILES.
+if (!empty($_POST['image'])) {
+    $dataUrl = $_POST['image'];
+
+    // Expect: data:image/jpeg;base64,xxxxx (also allow png/webp just in case)
+    if (preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/', $dataUrl, $matches)) {
+        $imageData = base64_decode($matches[2], true);
+
+        if ($imageData === false) {
+            echo json_encode(['success' => false, 'message' => "Couldn't process that image. Please try a different photo."]);
+            exit;
+        }
+
+        // Sanity check: make sure the decoded bytes are actually a valid image
+        // before writing anything to disk. getimagesizefromstring() just reads
+        // the file header — unlike imagecreatefromstring(), it doesn't need the
+        // GD extension enabled, so this works regardless of server config.
+        if (@getimagesizefromstring($imageData) === false) {
+            echo json_encode(['success' => false, 'message' => "Couldn't process that image. Please try a different photo."]);
+            exit;
+        }
+
+        $uploadDir = __DIR__ . '/../uploads/items/';
+        if (!is_dir($uploadDir)) {
+            @mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = 'item_' . time() . '_' . bin2hex(random_bytes(4)) . '.jpg';
+        $destPath = $uploadDir . $filename;
+
+        if (file_put_contents($destPath, $imageData) === false) {
+            echo json_encode(['success' => false, 'message' => "Couldn't save the image. Please try again."]);
+            exit;
+        }
+
+        $imagePath = 'uploads/items/' . $filename;
+    } else {
+        echo json_encode(['success' => false, 'message' => "Invalid image format. Please try a different photo."]);
         exit;
     }
-
-    [$origW, $origH, $type] = $info;
-    $maxWidth = 800;
-    $newW = $origW > $maxWidth ? $maxWidth : $origW;
-    $newH = $origW > $maxWidth ? (int) round($origH * ($maxWidth / $origW)) : $origH;
-
-    switch ($type) {
-        case IMAGETYPE_JPEG: $src = imagecreatefromjpeg($tmpPath); break;
-        case IMAGETYPE_PNG:  $src = imagecreatefrompng($tmpPath);  break;
-        case IMAGETYPE_GIF:  $src = imagecreatefromgif($tmpPath);  break;
-        case IMAGETYPE_WEBP: $src = imagecreatefromwebp($tmpPath); break;
-        default:
-            echo json_encode(['success' => false, 'message' => 'Unsupported image type.']);
-            exit;
-    }
-
-    $dst = imagecreatetruecolor($newW, $newH);
-    imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-    $filename = 'item_' . time() . '_' . bin2hex(random_bytes(4)) . '.jpg';
-    $destPath = __DIR__ . '/../uploads/items/' . $filename;
-    imagejpeg($dst, $destPath, 70); // 70% quality, same as the old client-side canvas compression
-
-    imagedestroy($src);
-    imagedestroy($dst);
-
-    $imagePath = 'uploads/items/' . $filename;
 }
 
 $stmt = $pdo->prepare(
