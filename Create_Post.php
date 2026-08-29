@@ -16,15 +16,60 @@ document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
 <link rel="stylesheet" href="theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 * {
 margin: 0;
 padding: 0;
 box-sizing: border-box;
-font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
+
+/* ---------- Same design tokens as Home Feed ---------- */
+:root {
+--cf-blue: #4f7dfa;
+--cf-violet: #8b6df8;
+--cf-grad: linear-gradient(135deg, var(--cf-blue), var(--cf-violet));
+--cf-pink: #f472b6;
+}
+html[data-theme="dark"] {
+--cf-bg-0: #05070d;
+--cf-bg-1: #0a0e1c;
+--cf-bg-2: #0d1326;
+--cf-glass: rgba(255, 255, 255, .045);
+--cf-glass-strong: rgba(255, 255, 255, .07);
+--cf-border: rgba(255, 255, 255, .09);
+--cf-text-hi: #f5f7ff;
+--cf-text-mid: #a6aec4;
+--cf-text-low: #6b7590;
+--cf-danger: #ef4463;
+--cf-danger-hover: #d8324f;
+--cf-input-bg: rgba(255, 255, 255, .05);
+--cf-shadow: rgba(0, 0, 0, .45);
+}
+html[data-theme="light"] {
+--cf-bg-0: #eef1fb;
+--cf-bg-1: #ffffff;
+--cf-bg-2: #ffffff;
+--cf-glass: rgba(79, 125, 250, .05);
+--cf-glass-strong: rgba(79, 125, 250, .09);
+--cf-border: rgba(15, 23, 42, .08);
+--cf-text-hi: #0f1629;
+--cf-text-mid: #52597a;
+--cf-text-low: #8991ab;
+--cf-danger: #ef4463;
+--cf-danger-hover: #d8324f;
+--cf-input-bg: rgba(15, 23, 42, .04);
+--cf-shadow: rgba(30, 41, 90, .12);
+}
+
 body {
-background: var(--color-app-bg);
+background:
+radial-gradient(1100px 550px at 88% -8%, rgba(139, 109, 248, .22), transparent 60%),
+radial-gradient(900px 500px at -5% 15%, rgba(79, 125, 250, .16), transparent 55%),
+var(--cf-bg-0);
 display: flex;
 justify-content: center;
 align-items: center;
@@ -36,34 +81,48 @@ width: 700px;
 max-width: 100%;
 }
 h2 {
-color: white;
+font-family: 'Poppins', 'Inter', sans-serif;
+color: var(--cf-text-hi);
 margin-bottom: 15px;
+font-size: 28px;
+font-weight: 700;
+letter-spacing: -.02em;
 }
 form {
-background: var(--color-card-bg);
-color: var(--color-card-text);
+background: var(--cf-bg-2);
+color: var(--cf-text-hi);
 padding: 40px;
-border-radius: 12px;
-box-shadow: 0 6px 15px var(--shadow-color);
+border-radius: 22px;
+border: 1px solid var(--cf-border);
+box-shadow: 0 10px 30px var(--cf-shadow);
 }
 label {
 display: block;
 margin: 12px 0 6px;
-font-weight: bold;
-color: var(--color-accent-text);
+font-weight: 600;
+font-size: 13px;
+letter-spacing: .03em;
+text-transform: uppercase;
+color: var(--cf-text-mid);
 }
 textarea,
 input,
 select {
 width: 100%;
-padding: 12px;
-border: 1px solid var(--color-placeholder-border);
+padding: 12px 14px;
+border: 1px solid var(--cf-border);
 border-radius: 10px;
 outline: none;
 margin-bottom: 15px;
 font-size: 15px;
-background: var(--color-card-bg);
-color: var(--color-card-text);
+font-family: inherit;
+background: var(--cf-input-bg);
+color: var(--cf-text-hi);
+transition: .2s;
+}
+textarea::placeholder,
+input::placeholder {
+color: var(--cf-text-low);
 }
 textarea {
 height: 120px;
@@ -72,56 +131,48 @@ resize: vertical;
 input:focus,
 textarea:focus,
 select:focus {
-border-color: var(--color-app-bg);
-box-shadow: 0 0 6px var(--color-primary);
-}
-#imagePreviewWrap {
-display: none;
-margin-bottom: 15px;
-}
-#imagePreview {
-max-width: 100%;
-max-height: 220px;
-border-radius: 10px;
-display: block;
-}
-#imageStatus {
-font-size: 13px;
-color: var(--color-muted-text, #888);
-margin-top: -8px;
-margin-bottom: 15px;
+border-color: var(--cf-blue);
+box-shadow: 0 0 0 4px rgba(79, 125, 250, .15);
+background: var(--cf-bg-2);
 }
 #buttons {
 display: flex;
 justify-content: space-between;
 margin-top: 20px;
+gap: 12px;
 }
 button {
 width: 48%;
 padding: 12px;
 border: none;
-border-radius: 8px;
+border-radius: 10px;
 cursor: pointer;
-font-size: 16px;
-font-weight: bold;
+font-size: 15.5px;
+font-weight: 700;
+font-family: inherit;
+transition: filter .2s, transform .15s, opacity .2s;
 }
 #post {
-background: var(--color-app-bg);
+background: var(--cf-grad);
 color: white;
 }
 #post:hover {
-background: var(--color-sidebar-item-bg);
+filter: brightness(1.1);
+transform: translateY(-1px);
 }
 #post:disabled {
 opacity: .6;
 cursor: not-allowed;
+transform: none;
 }
 #Cancel {
-background: var(--color-danger);
-color: white;
+background: rgba(239, 68, 99, .1);
+border: 1px solid rgba(239, 68, 99, .35);
+color: var(--cf-danger);
 }
 #Cancel:hover {
-background: var(--color-danger-hover);
+background: var(--cf-danger);
+color: white;
 }
 @media(max-width:600px) {
 form {
@@ -140,15 +191,11 @@ width: 100%;
 <body>
 <div class="container">
 <h2>Create a Post</h2>
-<form id="postForm">
+<form id="postForm" enctype="multipart/form-data">
 <label for="description">Description</label>
 <textarea id="description" name="description" placeholder="What did you lose or find?" required></textarea>
 <label for="image">Upload Image</label>
 <input type="file" id="image" name="image" accept="image/*">
-<div id="imageStatus">No image selected</div>
-<div id="imagePreviewWrap">
-<img id="imagePreview" alt="Selected image preview">
-</div>
 <label for="location">Location</label>
 <input type="text" id="location" name="location" placeholder="Enter Location" required>
 <label for="date">Date</label>
@@ -170,49 +217,15 @@ width: 100%;
 </form>
 </div>
 <script>
-// Compresses/re-encodes the picked image into a JPEG data URL client-side —
-// same pipeline used for profile photos. Sidesteps needing GD/HEIC support
-// on the server entirely; the server just stores this string.
-function compressImage(file, maxWidth, quality) {
-return new Promise(function (resolve, reject) {
-const reader = new FileReader();
-reader.onload = function (e) {
-const img = new Image();
-img.onload = function () {
-let width = img.width;
-let height = img.height;
-if (width > maxWidth) {
-height = Math.round(height * (maxWidth / width));
-width = maxWidth;
-}
-const canvas = document.createElement("canvas");
-canvas.width = width;
-canvas.height = height;
-canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-resolve(canvas.toDataURL("image/jpeg", quality));
-};
-img.onerror = reject;
-img.src = e.target.result;
-};
-reader.onerror = reject;
-reader.readAsDataURL(file);
-});
-}
-
 document.addEventListener("DOMContentLoaded", function () {
 const form = document.getElementById("postForm");
 const description = document.getElementById("description");
-const imageInput = document.getElementById("image");
-const imageStatus = document.getElementById("imageStatus");
-const imagePreviewWrap = document.getElementById("imagePreviewWrap");
-const imagePreview = document.getElementById("imagePreview");
+const image = document.getElementById("image");
 const location = document.getElementById("location");
 const date = document.getElementById("date");
 const itemType = document.getElementById("itemType");
 const cancelBtn = document.getElementById("Cancel");
 const postBtn = document.getElementById("post");
-
-let selectedImageDataUrl = null;
 
 const today = new Date();
 const todayStr = today.getFullYear() + "-" +
@@ -222,32 +235,16 @@ date.max = todayStr;
 
 const fields = document.querySelectorAll("textarea, input, select");
 fields.forEach(function (field) {
-field.addEventListener("focus", function () { field.style.boxShadow = "0 0 8px var(--color-primary)"; });
+field.addEventListener("focus", function () { field.style.boxShadow = "0 0 8px var(--cf-blue)"; });
 field.addEventListener("blur", function () { field.style.boxShadow = "none"; });
 });
 
-imageInput.addEventListener("change", function () {
-if (this.files.length === 0) {
-selectedImageDataUrl = null;
-imageStatus.textContent = "No image selected";
-imagePreviewWrap.style.display = "none";
-return;
-}
-
+image.addEventListener("change", function () {
+if (this.files.length > 0) {
 const file = this.files[0];
 const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-imageStatus.textContent = "Compressing " + file.name + " (" + sizeMB + " MB)...";
-
-compressImage(file, 800, 0.75).then(function (dataUrl) {
-selectedImageDataUrl = dataUrl;
-imagePreview.src = dataUrl;
-imagePreviewWrap.style.display = "block";
-imageStatus.textContent = "Ready: " + file.name + " (" + sizeMB + " MB original)";
-}).catch(function () {
-selectedImageDataUrl = null;
-imagePreviewWrap.style.display = "none";
-imageStatus.textContent = "Couldn't read that image. Please try a different photo (JPEG, PNG, or WEBP).";
-});
+alert("Selected Image: " + file.name + " (" + sizeMB + " MB — will be compressed on the server before posting)");
+}
 });
 
 cancelBtn.addEventListener("click", function () {
@@ -268,37 +265,17 @@ if (itemType.value === "") { alert("Please select an item type."); itemType.focu
 postBtn.disabled = true;
 postBtn.textContent = "Posting...";
 
-const params = new URLSearchParams();
-params.append("description", description.value.trim());
-params.append("location", location.value.trim());
-params.append("date", date.value);
-params.append("itemType", itemType.value);
-if (selectedImageDataUrl) params.append("image", selectedImageDataUrl);
-
-let rawText = "";
-
 try {
 const res = await fetch("api/items_create.php", {
 method: "POST",
-headers: { "Content-Type": "application/x-www-form-urlencoded" },
-body: params
+body: new FormData(form)   // real multipart upload, server compresses via GD
 });
+const data = await res.json();
 
-// Read as text first so a non-JSON response (PHP warning/fatal before
-// the JSON) shows up in console instead of failing silently.
-rawText = await res.text();
-
-let data;
-try {
-data = JSON.parse(rawText);
-} catch (parseErr) {
-console.error("Create post: server did not return valid JSON. Raw response:\n", rawText);
-alert("Server error while posting. Check the browser console (F12) for details.");
-return;
-}
-
-if (!res.ok || !data.success) {
-alert(data.message || `Couldn't save your post. (HTTP ${res.status})`);
+if (!data.success) {
+alert(data.message || "Couldn't save your post.");
+postBtn.disabled = false;
+postBtn.textContent = "Post";
 return;
 }
 
@@ -308,7 +285,6 @@ window.location.href = "Home_Feed.php";
 } catch (err) {
 console.error("Failed to save post:", err);
 alert("Something went wrong. Please try again.");
-} finally {
 postBtn.disabled = false;
 postBtn.textContent = "Post";
 }
