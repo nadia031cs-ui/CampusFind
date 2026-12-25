@@ -1,4 +1,8 @@
 <?php
+// Old page with the old design: everything now lives in friends.php (site theme)
+header('Location: friends.php?tab=requests');
+exit;
+
 require_once __DIR__ . '/includes/auth.php';
 requireLogin();
 $me = currentUser();
@@ -7,6 +11,7 @@ $me = currentUser();
 <html lang="en">
 
 <head>
+<script src="js/csrf.js?v=2"></script>    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Friend Requests</title>
@@ -36,7 +41,7 @@ $me = currentUser();
             min-height: 100vh;
         }
 
-        /* Sidebar */
+        /* Sidebar — same structure/classes as Home_Feed.php so all pages share one nav */
 
         aside {
             width: 250px;
@@ -44,11 +49,15 @@ $me = currentUser();
             padding: 20px;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
         }
 
         .logo {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
             text-align: center;
-            margin-bottom: 30px;
         }
 
         nav {
@@ -65,6 +74,7 @@ $me = currentUser();
             border-radius: 8px;
             font-size: 18px;
             transition: .3s;
+            position: relative;
         }
 
         nav a:hover {
@@ -73,12 +83,69 @@ $me = currentUser();
         }
 
         nav a.active {
-    background: var(--color-icon-btn-bg);
-    color: var(--color-app-bg);
-    font-weight: bold;
-}
+            background: var(--color-icon-btn-bg);
+            color: var(--color-app-bg);
+            font-weight: bold;
+        }
 
+        nav a .nav-badge {
+            position: absolute !important;
+            right: 12px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            background: var(--color-danger) !important;
+            color: white !important;
+            font-size: 12px !important;
+            font-weight: bold !important;
+            padding: 2px 8px !important;
+            border-radius: 999px !important;
+            display: none;
+            z-index: 5;
+        }
 
+        /* Sub-nav: only appears under "Friends" while inside the friends section
+           (friends.php / FindFriends.php / Friend_req.php) */
+        .sub-nav {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin: -4px 0 0 14px;
+        }
+
+        .sub-nav.active {
+            display: flex;
+        }
+
+        .sub-nav a {
+            font-size: 15px;
+            padding: 9px 12px;
+            opacity: .85;
+        }
+
+        .sub-nav a:hover {
+            opacity: 1;
+        }
+
+        .sub-nav a.active {
+            opacity: 1;
+        }
+
+        #logout button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--color-danger);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        #logout button:hover {
+            background: var(--color-danger-hover);
+        }
 
         /* Main */
 
@@ -266,17 +333,30 @@ $me = currentUser();
 <body>
 
     <aside>
+        <div>
+            <div class="logo">
+                CampusFind
+            </div>
 
-        <div class="logo">
-            <img src="cmpLOGO.jpeg" alt="" width="180">
+            <nav>
+                <a href="Home_Feed.php">Home Feed</a>
+                <a href="Create_Post.php">Post an Item</a>
+                <a href="University_Map.html">University Map</a>
+                <a href="Messages.php">Messages <span class="nav-badge" data-badge="messages"></span></a>
+                <a href="friends.php" id="friendsNavLink">Friends <span class="nav-badge" id="friendsBadge">0</span></a>
+                <div class="sub-nav" id="friendsSubNav">
+                    <a href="FindFriends.php">Find Friends</a>
+                    <a href="Friend_req.php">Friend Requests</a>
+                </div>
+                <a href="profiledashboard.php">Profile</a>
+                <a href="Settings.php">Settings</a>
+                <a href="Notifications.php">Notifications <span class="nav-badge" id="navBadge">0</span></a>
+            </nav>
         </div>
 
-        <nav>
-            <a href="friends.php">Friends</a>
-            <a href="FindFriends.php">Find Friends</a>
-            <a href="Friend_req.php">Friend Requests</a>
-        </nav>
-
+        <div id="logout">
+            <button>Logout</button>
+        </div>
     </aside>
 
     <main>
@@ -317,18 +397,54 @@ $me = currentUser();
     </main>
 
    <script>
+        const CURRENT_USER_ID = <?php echo (int) $me['id']; ?>;
+
+        // Highlight the current page's nav link, and treat friends.php /
+        // FindFriends.php / Friend_req.php as one "Friends" section: the
+        // Friends link stays active and its two sub-links show up underneath.
+        (function () {
+            const currentPage = window.location.pathname.split("/").pop();
+            const friendsSectionPages = ["friends.php", "FindFriends.php", "Friend_req.php"];
+
+            document.querySelectorAll("nav a").forEach(function (link) {
+                const linkPage = link.getAttribute("href").split("/").pop();
+                if (linkPage === currentPage) {
+                    link.classList.add("active");
+                }
+            });
+
+            if (friendsSectionPages.includes(currentPage)) {
+                document.getElementById("friendsNavLink").classList.add("active");
+                document.getElementById("friendsSubNav").classList.add("active");
+            }
+        })();
+
+        async function updateNavBadge() {
+            // Badges now come from navbadges.js (one lightweight api/badge_counts.php request).
+            if (window.refreshNavBadges) await window.refreshNavBadges();
+        }
+
+        // Same badge pattern as the Notifications nav-badge above, but for
+        // pending friend requests, so the "Friends" link always shows a live count.
+        function setFriendsBadgeCount(count) {
+            const friendsBadge = document.getElementById("friendsBadge");
+            if (friendsBadge) {
+                friendsBadge.textContent = count;
+                friendsBadge.style.display = count === 0 ? "none" : "inline-block";
+            }
+        }
+
+        updateNavBadge();
+
+        document.querySelector("#logout button").addEventListener("click", function () {
+            if (confirm("Are you sure you want to logout?")) {
+                cfLogout();
+            }
+        });
+
         // Real, DB-backed friend requests now (api/friends_requests_list.php,
         // api/friends_request_accept.php, api/friends_request_decline.php)
         // instead of the old seeded-fake-users localStorage version.
-
-        // Highlight the current page's nav link
-        document.querySelectorAll("nav a").forEach(function (link) {
-            const currentPage = window.location.pathname.split("/").pop();
-            const linkPage = link.getAttribute("href").split("/").pop();
-            if (linkPage === currentPage) {
-                link.classList.add("active");
-            }
-        });
 
         let requests = [];
 
@@ -411,16 +527,28 @@ $me = currentUser();
             const data = await res.json();
             if (!data.success) return;
             requests = data.requests;
+            setFriendsBadgeCount(requests.length);
             searchRequests();
         }
 
         searchInput.addEventListener("keyup", searchRequests);
         searchBtn.addEventListener("click", searchRequests);
-        window.addEventListener("focus", loadRequests);
+
+        // Keep both the notifications badge and the friend-requests badge
+        // (and the table itself) live without a manual page refresh —
+        // same real-time polling pattern used for notifications.
+        window.addEventListener("focus", function () {
+            updateNavBadge();
+            loadRequests();
+        });
+
+        // The request table still refreshes itself; badges come from navbadges.js
+        setInterval(loadRequests, 15000);
 
         loadRequests();
     </script>
 
+<script src="navbadges.js"></script>
 </body>
 
 </html>
