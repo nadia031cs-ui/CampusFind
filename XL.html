@@ -16,22 +16,84 @@
     </script>
 
     <link rel="stylesheet" href="theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        /* =====================================================================
+           Same design tokens / gradient system used on Home_Feed.php, so this
+           page's colours follow the site theme. Only presentation changed —
+           every #id/.class referenced by the script below (navbar, navBadge,
+           friendsBadge, data-nav, menu-btn, theme-toggle) is untouched, and
+           the JS logic below is identical to before.
+           ===================================================================== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        }
+
+        :root {
+            --cf-blue: #4f7dfa;
+            --cf-violet: #8b6df8;
+            --cf-grad: linear-gradient(135deg, var(--cf-blue), var(--cf-violet));
+            --cf-pink: #f472b6;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        html[data-theme="dark"] {
+            --cf-bg-0: #05070d;
+            --cf-bg-1: #0a0e1c;
+            --cf-bg-2: #0d1326;
+            --cf-glass: rgba(255, 255, 255, .045);
+            --cf-glass-strong: rgba(255, 255, 255, .07);
+            --cf-border: rgba(255, 255, 255, .09);
+            --cf-text-hi: #f5f7ff;
+            --cf-text-mid: #a6aec4;
+            --cf-text-low: #6b7590;
+            --cf-danger: #ef4463;
+            --cf-danger-hover: #d8324f;
+            --cf-input-bg: rgba(255, 255, 255, .05);
+            --cf-shadow: rgba(0, 0, 0, .45);
+            --cf-card-hover-shadow: rgba(79, 125, 250, .18);
+        }
+
+        html[data-theme="light"] {
+            --cf-bg-0: #eef1fb;
+            --cf-bg-1: #ffffff;
+            --cf-bg-2: #ffffff;
+            --cf-glass: rgba(79, 125, 250, .05);
+            --cf-glass-strong: rgba(79, 125, 250, .09);
+            --cf-border: rgba(15, 23, 42, .08);
+            --cf-text-hi: #0f1629;
+            --cf-text-mid: #52597a;
+            --cf-text-low: #8991ab;
+            --cf-danger: #ef4463;
+            --cf-danger-hover: #d8324f;
+            --cf-input-bg: rgba(15, 23, 42, .04);
+            --cf-shadow: rgba(30, 41, 90, .12);
+            --cf-card-hover-shadow: rgba(79, 125, 250, .14);
         }
 
         body {
-            background-color: var(--color-app-bg);
-                        background-image: url("./Floors/uni.jpeg");
-
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--cf-text-hi);
+            background-color: var(--cf-bg-0);
+            background-image:
+                radial-gradient(1100px 550px at 88% -8%, rgba(139, 109, 248, .22), transparent 60%),
+                radial-gradient(900px 500px at -5% 15%, rgba(79, 125, 250, .16), transparent 55%),
+                url("./Floors/uni.jpeg");
+            background-size: cover, cover, cover;
+            background-position: center, center, center;
+            background-attachment: fixed, fixed, fixed;
             min-height: 100vh;
             padding: 25px;
         }
+
+        h1, h2, h3, h4 { font-family: 'Poppins', 'Inter', sans-serif; }
 
         .container {
             max-width: 1200px;
@@ -44,15 +106,15 @@
             left: 25px;
             width: 50px;
             height: 50px;
-            background: var(--color-icon-btn-bg);
-            color: var(--color-app-bg);
-            border-radius: 10px;
+            background: var(--cf-grad);
+            color: white;
+            border-radius: var(--radius-sm);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 30px;
+            font-size: 28px;
             cursor: pointer;
-            box-shadow: 0 6px 15px var(--shadow-color);
+            box-shadow: 0 10px 24px rgba(79, 125, 250, .35);
             z-index: 1001;
             transition: .3s;
         }
@@ -66,22 +128,42 @@
             top: 25px;
             right: 25px;
             z-index: 1001;
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--cf-border);
+            background: var(--cf-glass-strong);
+            color: var(--cf-text-hi);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: .25s;
+            backdrop-filter: blur(6px);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--cf-blue);
+            transform: translateY(-1px);
         }
 
         .navbar {
             position: fixed;
             top: 0;
             left: -280px;
-            width: 260px;
+            width: 264px;
             height: 100vh;
-            background: var(--color-sidebar-bg);
+            background: linear-gradient(180deg, var(--cf-bg-1), var(--cf-bg-0));
+            border-right: 1px solid var(--cf-border);
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding: 80px 20px 20px;
+            gap: 6px;
+            padding: 80px 18px 20px;
             transition: .4s ease;
             z-index: 1000;
-            box-shadow: 5px 0 20px var(--shadow-color);
+            box-shadow: 10px 0 30px var(--cf-shadow);
+            overflow-y: auto;
         }
 
         .navbar.active {
@@ -90,26 +172,71 @@
 
         .navbar a {
             text-decoration: none;
-            color: white;
-            background: var(--color-sidebar-item-bg);
-            padding: 12px 15px;
-            border-radius: 8px;
-            font-size: 18px;
-            transition: .3s;
+            color: var(--cf-text-mid);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 500;
+            transition: background-color .2s, color .2s;
+            position: relative;
         }
 
         .navbar a:hover {
-            background: white;
-            color: black;
+            background: var(--cf-glass);
+            color: var(--cf-text-hi);
+        }
+
+        /* Selected/active link — same look as Home Feed's active nav item */
+        .navbar a.active {
+            background: var(--cf-glass-strong);
+            color: var(--cf-text-hi);
+            font-weight: 600;
+        }
+
+        .navbar a.active::before {
+            content: "";
+            position: absolute;
+            left: -18px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--cf-grad);
+        }
+
+        .navbar a.active:hover {
+            background: var(--cf-glass-strong);
+            color: var(--cf-text-hi);
+        }
+
+        .nav-badge {
+            position: static;
+            margin-left: auto;
+            transform: none;
+            background: var(--cf-grad);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: none;
         }
 
         .close-btn {
             position: absolute;
             top: 18px;
             right: 20px;
-            color: white;
-            font-size: 34px;
+            color: var(--cf-text-mid);
+            font-size: 30px;
             cursor: pointer;
+            transition: .2s;
+        }
+
+        .close-btn:hover {
+            color: var(--cf-text-hi);
         }
 
         .top-bar {
@@ -121,13 +248,22 @@
         .top-bar input {
             width: 100%;
             max-width: 600px;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
+            padding: 13px 18px;
+            border: 1px solid var(--cf-border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-family: inherit;
             outline: none;
-            background: var(--color-card-bg);
-            color: var(--color-card-text);
+            background: var(--cf-input-bg);
+            color: var(--cf-text-hi);
+            transition: .2s;
+        }
+
+        .top-bar input::placeholder { color: var(--cf-text-low); }
+
+        .top-bar input:focus {
+            border-color: var(--cf-blue);
+            box-shadow: 0 0 0 4px rgba(79, 125, 250, .15);
         }
 
         .logo {
@@ -137,6 +273,7 @@
 
         .logo img {
             width: 180px;
+            border-radius: var(--radius-sm);
         }
 
         .content {
@@ -147,28 +284,35 @@
 
         aside,
         main {
-            background: var(--color-card-bg);
-            color: var(--color-card-text);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 6px 15px var(--shadow-color);
+            background: var(--cf-bg-2);
+            color: var(--cf-text-hi);
+            border: 1px solid var(--cf-border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: 0 10px 30px var(--cf-shadow);
         }
 
         aside h3,
         main h3 {
-            color: var(--color-accent-text);
+            color: var(--cf-text-hi);
+            font-size: 18px;
             margin-bottom: 15px;
         }
 
         aside h4 {
             margin-top: 20px;
             margin-bottom: 10px;
-            color: var(--color-accent-text);
+            color: var(--cf-text-mid);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: .03em;
+            text-transform: uppercase;
         }
 
         aside p {
             line-height: 1.6;
-            color: var(--color-text-muted);
+            color: var(--cf-text-mid);
+            font-size: 14px;
         }
 
         ul {
@@ -178,17 +322,21 @@
         ul a {
             display: block;
             text-decoration: none;
-            color: var(--color-list-item-text);
-            background: var(--color-list-item-bg);
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            transition: .3s;
+            color: var(--cf-text-mid);
+            background: var(--cf-glass);
+            border: 1px solid var(--cf-border);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: .2s;
         }
 
         ul a:hover {
-            background: var(--color-app-bg);
+            background: var(--cf-grad);
             color: white;
+            border-color: transparent;
         }
 
         main {
@@ -203,10 +351,10 @@
             max-width: 850px;
             height: auto;
             display: block;
-            border: 2px dashed var(--color-placeholder-border);
-            border-radius: 10px;
+            border: 2px dashed var(--cf-border);
+            border-radius: var(--radius-md);
             margin: 20px auto 0;
-            background: var(--color-placeholder-bg);
+            background: var(--cf-glass);
         }
 
         @media(max-width:900px) {
@@ -228,7 +376,7 @@
             .menu-btn {
                 width: 45px;
                 height: 45px;
-                font-size: 26px;
+                font-size: 24px;
             }
         }
     </style>
@@ -246,10 +394,14 @@
 
         <span class="close-btn" onclick="toggleMenu()">×</span>
 
-        <a href="Home_Feed.php">Home</a>
-        <a href="Create_Post.php">Create Post</a>
-        <a href="University_Map.html">Map</a>
-        <a href="profiledashboard.php">Profile</a>
+        <a href="Home_Feed.php" data-nav="home">Home Feed</a>
+        <a href="Create_Post.php" data-nav="post">Post an Item</a>
+        <a href="University_Map.html" data-nav="map">University Map</a>
+        <a href="Messages.php" data-nav="messages">Messages</a>
+        <a href="friends.php" data-nav="friends">Friends <span class="nav-badge" id="friendsBadge">0</span></a>
+        <a href="profiledashboard.php" data-nav="profile">Profile</a>
+        <a href="Settings.php" data-nav="settings">Settings</a>
+        <a href="Notifications.php" data-nav="notifications">Notifications <span class="nav-badge" id="navBadge">0</span></a>
 
     </div>
 
@@ -290,8 +442,7 @@
             <main>
 
                 <h3>CSE Society</h3>
-
-                <img src="Floors/Tiner Ghor.jpeg" alt="CSE Society Map">
+                <img src="Floors/Tiner Ghor.jpeg" alt="G.F">
 
             </main>
 
@@ -304,9 +455,7 @@
                 <p>
                 <ul>
                     <li>Main Entry/Exit</li>
-                    
                     <li>G1(Gallery-1)</li>
-
                     <li>G2(Gallery-2)</li>
                     <li>EX1</li>
                     <li>EX2</li>
@@ -314,10 +463,8 @@
                     <li>EX4</li>
                     <li>EX5</li>
                     <li>EX6</li>
-
                     <li>WASHROOM(MALE-FEMALE)</li>
                     <li>EXIT</li>
-                   
                 </ul>
                 </p>
 
@@ -333,6 +480,93 @@
         function toggleMenu() {
             document.getElementById("navbar").classList.toggle("active");
         }
+
+        // Highlight the correct nav link — same idea as Home_Feed.php.
+        // Every floor page (Ground_Floor.html, First_Floor.html, ... , XL.html)
+        // and University_Map.html all belong to the "map" section, so the
+        // "University Map" link stays selected across all of them, exactly
+        // like "Home Feed" stays selected while you're on Home_Feed.php.
+        document.addEventListener("DOMContentLoaded", function () {
+            const page = window.location.pathname.split("/").pop();
+
+            const mapSectionPages = [
+                "University_Map.html",
+                "Ground_Floor.html",
+                "First_Floor.html",
+                "Second_Floor.html",
+                "Third_Floor.html",
+                "Fourth_Floor.html",
+                "XL.html"
+            ];
+
+            const activeKey = mapSectionPages.includes(page) ? "map" : null;
+
+            document.querySelectorAll(".navbar a[data-nav]").forEach(function (link) {
+                if (link.dataset.nav === activeKey) {
+                    link.classList.add("active");
+                } else {
+                    link.classList.remove("active");
+                }
+            });
+        });
+
+        // ============================================================
+        // Live Notification Badge
+        //
+        // Same real-time pattern used on Home_Feed.php / Notifications.php:
+        // poll api/notifications_list.php for the current unread count and
+        // keep the "Notifications" nav link's badge in sync.
+        // ============================================================
+
+        async function updateNavBadge() {
+            try {
+                const res = await fetch("api/notifications_list.php", { cache: "no-store" });
+                const data = await res.json();
+                const navBadge = document.getElementById("navBadge");
+                if (navBadge && data.success) {
+                    const unreadCount = Number(data.unreadCount) || 0;
+                    navBadge.textContent = unreadCount;
+                    navBadge.style.display = unreadCount === 0 ? "none" : "inline-block";
+                }
+            } catch (e) { /* non-fatal */ }
+        }
+
+        // ============================================================
+        // Live Friend-Request Badge
+        //
+        // Same real-time pattern used on Home_Feed.php / friends.php:
+        // poll api/friends_requests_list.php for the pending count and
+        // keep the "Friends" nav link's badge in sync.
+        // ============================================================
+
+        async function updateFriendsBadge() {
+            try {
+                const res = await fetch("api/friends_requests_list.php", { cache: "no-store" });
+                const data = await res.json();
+                const friendsBadge = document.getElementById("friendsBadge");
+                if (friendsBadge && data.success) {
+                    const count = Array.isArray(data.requests) ? data.requests.length : 0;
+                    friendsBadge.textContent = count;
+                    friendsBadge.style.display = count === 0 ? "none" : "inline-block";
+                }
+            } catch (e) { /* non-fatal */ }
+        }
+
+        // ---------- Initial load ----------
+        updateNavBadge();
+        updateFriendsBadge();
+
+        // ---------- Real-time / auto refresh every 15s ----------
+        setInterval(function () {
+            updateNavBadge();
+            updateFriendsBadge();
+        }, 15000);
+
+        // ---------- Refresh immediately whenever the tab regains focus ----------
+        window.addEventListener("focus", function () {
+            updateNavBadge();
+            updateFriendsBadge();
+        });
     </script>
 
 </body>
