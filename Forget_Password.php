@@ -1,7 +1,12 @@
 <?php
+// ForgetPassword.php
+// Public page (no login required) — user enters their email and we send a
+// one-time reset link (see api/forgot_password.php, ResetPassword.php).
 require_once __DIR__ . '/includes/auth.php';
-requireLogin();
-$me = currentUser();
+if (isLoggedIn()) {
+    header('Location: Home_Feed.php');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -9,274 +14,342 @@ $me = currentUser();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Change Password</title>
+    <title>Forgot Password</title>
+
+    <!-- Apply saved/preferred theme BEFORE first paint, to avoid a flash of the wrong theme -->
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme') ||
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <script src="js/csrf.js"></script>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        /* Same design tokens used on Home_Feed.php / Notifications.php */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        }
+
+        :root {
+            --cf-blue: #4f7dfa;
+            --cf-violet: #8b6df8;
+            --cf-grad: linear-gradient(135deg, var(--cf-blue), var(--cf-violet));
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        html[data-theme="dark"] {
+            --cf-bg-0: #05070d;
+            --cf-bg-1: #0a0e1c;
+            --cf-bg-2: #0d1326;
+            --cf-glass: rgba(255, 255, 255, .045);
+            --cf-glass-strong: rgba(255, 255, 255, .07);
+            --cf-border: rgba(255, 255, 255, .09);
+            --cf-text-hi: #f5f7ff;
+            --cf-text-mid: #a6aec4;
+            --cf-text-low: #6b7590;
+            --cf-danger: #ef4463;
+            --cf-input-bg: rgba(255, 255, 255, .05);
+            --cf-shadow: rgba(0, 0, 0, .45);
+        }
+
+        html[data-theme="light"] {
+            --cf-bg-0: #eef1fb;
+            --cf-bg-1: #ffffff;
+            --cf-bg-2: #ffffff;
+            --cf-glass: rgba(79, 125, 250, .05);
+            --cf-glass-strong: rgba(79, 125, 250, .09);
+            --cf-border: rgba(15, 23, 42, .08);
+            --cf-text-hi: #0f1629;
+            --cf-text-mid: #52597a;
+            --cf-text-low: #8991ab;
+            --cf-danger: #ef4463;
+            --cf-input-bg: rgba(15, 23, 42, .04);
+            --cf-shadow: rgba(30, 41, 90, .12);
         }
 
         body {
-            background: rgb(60, 45, 131);
-            display: flex;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(1100px 550px at 88% -8%, rgba(139, 109, 248, .22), transparent 60%),
+                radial-gradient(900px 500px at -5% 15%, rgba(79, 125, 250, .16), transparent 55%),
+                var(--cf-bg-0);
+            color: var(--cf-text-hi);
             min-height: 100vh;
-        }
-
-        aside {
-            width: 250px;
-            background: rgb(14, 3, 77);
-            padding: 20px;
             display: flex;
-            flex-direction: column;
-        }
-
-        .logo {
-            color: white;
-            font-size: 28px;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        nav {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        nav a {
-            text-decoration: none;
-            color: white;
-            background: rgb(20, 8, 91);
-            padding: 12px;
-            border-radius: 8px;
-            transition: .3s;
-            font-size: 18px;
-        }
-
-        nav a:hover {
-            background: white;
-            color: black;
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            justify-content: center;
             align-items: center;
-            padding: 40px;
-            background-image:
-                linear-gradient(rgba(60, 45, 131, .55), rgba(60, 45, 131, .55)),
-                url("ForgetPass.jpeg");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        h1, .logo { font-family: 'Poppins', 'Inter', sans-serif; }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--cf-border);
+            background: var(--cf-glass);
+            color: var(--cf-text-hi);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--cf-blue);
+            background: var(--cf-glass-strong);
+            transform: translateY(-1px);
         }
 
         .container {
-            width: 520px;
-            background: rgba(255,255,255,.95);
-            border-radius: 12px;
-            padding: 35px;
-            box-shadow: 0 8px 20px rgba(0,0,0,.3);
+            width: 100%;
+            max-width: 440px;
+            background: var(--cf-bg-2);
+            border: 1px solid var(--cf-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px var(--cf-shadow);
+            padding: 36px 32px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--cf-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(79, 125, 250, .35);
+        }
+
+        .logo-mark svg { width: 19px; height: 19px; stroke: #fff; }
+
+        .logo span.grad {
+            background: var(--cf-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         h1 {
-            color: rgb(14, 3, 77);
+            font-size: 22px;
+            font-weight: 700;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
-        p {
-            color: rgb(70,70,70);
+        .subtitle {
+            color: var(--cf-text-mid);
+            font-size: 14px;
             text-align: center;
-            margin-bottom: 30px;
-            line-height: 1.6;
+            margin-bottom: 26px;
+            line-height: 1.5;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
-            color: rgb(14,3,77);
-            font-weight: bold;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--cf-text-mid);
+            margin-bottom: 6px;
         }
 
         input {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
+            padding: 12px 14px;
+            border: 1px solid var(--cf-border);
+            border-radius: var(--radius-sm);
+            background: var(--cf-input-bg);
+            color: var(--cf-text-hi);
+            font-size: 14.5px;
+            font-family: inherit;
             outline: none;
-            font-size: 16px;
-            margin-bottom: 20px;
-            transition: .3s;
+            margin-bottom: 18px;
+            transition: .2s;
         }
 
         input:focus {
-            border-color: rgb(60,45,131);
-            box-shadow: 0 0 8px rgba(60,45,131,.4);
+            border-color: var(--cf-blue);
+            box-shadow: 0 0 0 3px rgba(79, 125, 250, .15);
         }
 
-        button {
+        button[type="submit"] {
             width: 100%;
             padding: 13px;
             border: none;
-            border-radius: 8px;
-            background: rgb(20,8,91);
-            color: white;
-            font-size: 17px;
-            font-weight: bold;
+            border-radius: var(--radius-sm);
+            background: var(--cf-grad);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
-            transition: .3s;
+            transition: .2s;
         }
 
-        button:hover {
-            background: rgb(60,45,131);
+        button[type="submit"]:hover { filter: brightness(1.08); }
+        button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
+
+        .msg {
+            font-size: 13.5px;
+            text-align: center;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+
+        .msg.error {
+            display: block;
+            background: rgba(239, 68, 99, .12);
+            color: var(--cf-danger);
+        }
+
+        .msg.ok {
+            display: block;
+            background: rgba(52, 199, 132, .12);
+            color: #22a06b;
         }
 
         .back {
             text-align: center;
             margin-top: 20px;
+            font-size: 13.5px;
+            color: var(--cf-text-mid);
         }
 
         .back a {
-            color: rgb(20,8,91);
+            color: var(--cf-blue);
             text-decoration: none;
-            font-weight: bold;
+            font-weight: 600;
         }
 
-        .back a:hover {
-            text-decoration: underline;
-        }
+        .back a:hover { text-decoration: underline; }
 
-        @media(max-width:600px){
-
-            body{
-                flex-direction: column;
-            }
-
-            aside{
-                width:100%;
-            }
-
-            main{
-                padding:20px;
-            }
-
-            .container{
-                width:100%;
-                max-width:450px;
-            }
-
-        }
+        #step2 { display: none; }
     </style>
 
 </head>
 
 <body>
 
-    <aside>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+
+    <div class="container">
 
         <div class="logo">
-            CampusFind
+            <span class="logo-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M9 11l1.5 1.5L14 9"></path></svg>
+            </span>
+            Campus<span class="grad">Find</span>
         </div>
 
-        <nav>
-            <a href="Home_Feed.php">Home Feed</a>
-            <a href="profiledashboard.php">Profile</a>
-            <a href="Settings.php">Settings</a>
-        </nav>
+        <h1 id="formTitle">Forgot Password</h1>
+        <p class="subtitle" id="formSubtitle">
+            Enter the email on your account and we'll send you a link to reset your password.
+        </p>
 
-    </aside>
+        <div id="formMsg" class="msg"></div>
 
-    <main>
+        <form id="step1">
 
-        <div class="container">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your account email" required>
 
-            <h1>Change Password</h1>
+            <button type="submit">Send Reset Link</button>
 
-            <p>
-                Update your password to keep your CampusFind account secure.
-            </p>
+        </form>
 
-            <form id="changePasswordForm">
-
-                <label for="currentPassword">Current Password</label>
-                <input type="password" id="currentPassword" placeholder="Enter Current Password" required>
-
-                <label for="newPassword">New Password</label>
-                <input type="password" id="newPassword" placeholder="Enter New Password" required>
-
-                <label for="confirmPassword">Confirm New Password</label>
-                <input type="password" id="confirmPassword" placeholder="Confirm New Password" required>
-
-                <button type="submit">Change Password</button>
-
-            </form>
-
-            <div class="back">
-                <p>Back to <a href="Settings.php">Settings</a></p>
-            </div>
-
+        <div class="back">
+            Remembered it? <a href="Login.php">Back to Login</a>
         </div>
 
-    </main>
+    </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+    <script src="theme.js"></script>
 
-    const form = document.getElementById("changePasswordForm");
-    const currentPassword = document.getElementById("currentPassword");
-    const newPassword = document.getElementById("newPassword");
-    const confirmPassword = document.getElementById("confirmPassword");
+    <script>
+    (function () {
 
-    const fields = [currentPassword, newPassword, confirmPassword];
+        const form = document.getElementById("step1");
+        const formMsg = document.getElementById("formMsg");
 
-    fields.forEach(function (field) {
-        field.addEventListener("focus", function () { field.style.boxShadow = "0 0 8px rgba(60,45,131,.5)"; });
-        field.addEventListener("blur", function () { field.style.boxShadow = "none"; });
-    });
-
-    form.addEventListener("submit", async function (event) {
-
-        event.preventDefault();
-
-        const currentValue = currentPassword.value.trim();
-        const newValue = newPassword.value.trim();
-        const confirmValue = confirmPassword.value.trim();
-
-        if (currentValue === "") { alert("Please enter your current password."); currentPassword.focus(); return; }
-        if (newValue === "") { alert("Please enter a new password."); newPassword.focus(); return; }
-        if (newValue.length < 6) { alert("New password must contain at least 6 characters."); newPassword.focus(); return; }
-        if (confirmValue !== newValue) { alert("New passwords do not match."); confirmPassword.focus(); return; }
-
-        const params = new URLSearchParams({
-            currentPassword: currentValue,
-            newPassword: newValue,
-            confirmPassword: confirmValue
-        });
-
-        const res = await fetch("api/profile_password.php", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: params.toString()
-        });
-        const result = await res.json();
-
-        if (!result.success) {
-            alert(result.message || "Couldn't change your password.");
-            return;
+        function showMsg(text, type) {
+            formMsg.textContent = text;
+            formMsg.className = "msg " + type;
         }
 
-        alert("Password changed successfully!");
-        window.location.href = "Settings.php";
+        form.addEventListener("submit", async function (e) {
 
-    });
+            e.preventDefault();
+            formMsg.className = "msg";
 
-});
-</script>
+            const email = document.getElementById("email").value.trim();
+            if (email === "") {
+                showMsg("Please enter your email.", "error");
+                return;
+            }
+
+            const btn = form.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            try {
+                const res = await fetch("api/forgot_password.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({ email: email }).toString()
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    showMsg(data.message || "Couldn't send the reset email.", "error");
+                    return;
+                }
+
+                showMsg(data.message, "ok");
+                form.reset();
+
+            } catch (error) {
+                console.error("Forgot password request failed:", error);
+                showMsg("Something went wrong. Please try again.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Send Reset Link";
+            }
+        });
+
+    })();
+    </script>
+
 </body>
+
 </html>
