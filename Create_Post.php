@@ -5,6 +5,7 @@ requireLogin();
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="js/csrf.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Create Post</title>
@@ -192,8 +193,15 @@ width: 100%;
 <div class="container">
 <h2>Create a Post</h2>
 <form id="postForm" enctype="multipart/form-data">
+<!-- NEW: Lost / Found selector -->
+<label for="postType">Post Type</label>
+<select id="postType" name="postType" required>
+<option value="">Lost or Found?</option>
+<option value="Lost">Lost</option>
+<option value="Found">Found</option>
+</select>
 <label for="description">Description</label>
-<textarea id="description" name="description" placeholder="What did you lose or find?" required></textarea>
+<textarea id="description" name="description" placeholder="Describe the item" required></textarea>
 <label for="image">Upload Image</label>
 <input type="file" id="image" name="image" accept="image/*">
 <label for="location">Location</label>
@@ -219,6 +227,7 @@ width: 100%;
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 const form = document.getElementById("postForm");
+const postType = document.getElementById("postType");   // NEW
 const description = document.getElementById("description");
 const image = document.getElementById("image");
 const location = document.getElementById("location");
@@ -256,6 +265,8 @@ window.location.href = "Home_Feed.php";
 form.addEventListener("submit", async function (e) {
 e.preventDefault();
 
+// NEW: validate Lost/Found first
+if (postType.value === "") { alert("Please select Lost or Found."); postType.focus(); return; }
 if (description.value.trim() === "") { alert("Please enter a description."); description.focus(); return; }
 if (location.value.trim() === "") { alert("Please enter the location."); location.focus(); return; }
 if (date.value === "") { alert("Please select a date."); date.focus(); return; }
@@ -268,7 +279,7 @@ postBtn.textContent = "Posting...";
 try {
 const res = await fetch("api/items_create.php", {
 method: "POST",
-body: new FormData(form)   // real multipart upload, server compresses via GD
+body: new FormData(form)   // sends postType, description, image, location, date, itemType (names match api/items_create.php)
 });
 const data = await res.json();
 
