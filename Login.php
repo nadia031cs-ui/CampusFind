@@ -21,138 +21,242 @@ document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
 <link rel="stylesheet" href="theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Same design tokens / gradient system used on Home_Feed.php & ForgetPassword.php */
 * {
 margin: 0;
 padding: 0;
 box-sizing: border-box;
-font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
+
+:root {
+    --cf-blue: #4f7dfa;
+    --cf-violet: #8b6df8;
+    --cf-grad: linear-gradient(135deg, var(--cf-blue), var(--cf-violet));
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+}
+
+html[data-theme="dark"] {
+    --cf-bg-0: #05070d;
+    --cf-bg-1: #0a0e1c;
+    --cf-bg-2: #0d1326;
+    --cf-glass: rgba(255, 255, 255, .045);
+    --cf-glass-strong: rgba(255, 255, 255, .07);
+    --cf-border: rgba(255, 255, 255, .09);
+    --cf-text-hi: #f5f7ff;
+    --cf-text-mid: #a6aec4;
+    --cf-text-low: #6b7590;
+    --cf-danger: #ef4463;
+    --cf-input-bg: rgba(255, 255, 255, .05);
+    --cf-shadow: rgba(0, 0, 0, .45);
+}
+
+html[data-theme="light"] {
+    --cf-bg-0: #eef1fb;
+    --cf-bg-1: #ffffff;
+    --cf-bg-2: #ffffff;
+    --cf-glass: rgba(79, 125, 250, .05);
+    --cf-glass-strong: rgba(79, 125, 250, .09);
+    --cf-border: rgba(15, 23, 42, .08);
+    --cf-text-hi: #0f1629;
+    --cf-text-mid: #52597a;
+    --cf-text-low: #8991ab;
+    --cf-danger: #ef4463;
+    --cf-input-bg: rgba(15, 23, 42, .04);
+    --cf-shadow: rgba(30, 41, 90, .12);
+}
+
 body {
-background: var(--color-app-bg);
-background-image: url("./Floors/uni.jpeg");
-min-height: 100vh;
-display: flex;
-justify-content: center;
-align-items: center;
-padding: 30px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+        radial-gradient(1100px 550px at 88% -8%, rgba(139, 109, 248, .22), transparent 60%),
+        radial-gradient(900px 500px at -5% 15%, rgba(79, 125, 250, .16), transparent 55%),
+        var(--cf-bg-0);
+    background-image: url("./Floors/uni.jpeg");
+    color: var(--cf-text-hi);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
 }
+
+h2, .logo { font-family: 'Poppins', 'Inter', sans-serif; }
+
 .theme-toggle {
-position: fixed;
-top: 25px;
-right: 25px;
-background: var(--color-icon-btn-bg);
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--cf-border);
+    background: var(--cf-glass);
+    color: var(--cf-text-hi);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    cursor: pointer;
+    transition: .25s;
 }
+
+.theme-toggle:hover {
+    border-color: var(--cf-blue);
+    background: var(--cf-glass-strong);
+    transform: translateY(-1px);
+}
+
 .container {
-width: 450px;
-max-width: 100%;
-text-align: center;
+    width: 450px;
+    max-width: 100%;
+    text-align: center;
 }
+
 .logo img {
-width: 180px;
-margin-bottom: 20px;
+    width: 180px;
+    margin-bottom: 20px;
 }
+
 h2 {
-color:var(--color-accent-text);
-margin-bottom: 10px;
-font-size: 30px;
+    color: var(--cf-text-hi);
+    margin-bottom: 10px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -.02em;
 }
+
 .subtitle {
-color:var(--color-accent-text);
-margin-bottom: 30px;
+    color: var(--cf-text-mid);
+    margin-bottom: 30px;
 }
+
 form {
-background: var(--color-card-bg);
-padding: 35px;
-border-radius: 12px;
-box-shadow: 0 6px 15px var(--shadow-color);
-text-align: left;
+    background: var(--cf-bg-2);
+    border: 1px solid var(--cf-border);
+    padding: 35px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px var(--cf-shadow);
+    text-align: left;
 }
+
 label {
-display: block;
-margin-bottom: 8px;
-color: var(--color-accent-text);
-font-weight: bold;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--cf-text-mid);
+    font-weight: 600;
+    font-size: 13.5px;
 }
+
 input[type="text"],
 input[type="password"],
 input[type="email"] {
-width: 100%;
-padding: 12px;
-border: 1px solid var(--color-placeholder-border);
-border-radius: 10px;
-outline: none;
-margin-bottom: 18px;
-font-size: 15px;
-background: var(--color-card-bg);
-color: var(--color-card-text);
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--cf-border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    margin-bottom: 18px;
+    font-size: 14.5px;
+    font-family: inherit;
+    background: var(--cf-input-bg);
+    color: var(--cf-text-hi);
+    transition: .2s;
 }
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus {
+    border-color: var(--cf-blue);
+    box-shadow: 0 0 0 3px rgba(79, 125, 250, .15);
+}
+
 .options {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
 }
+
+.forgot-link {
+    color: var(--cf-blue);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
 .remember {
-display: flex;
-align-items: center;
-gap: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
+
 .remember label {
-color: var(--color-card-text);
-font-weight: normal;
+    color: var(--cf-text-mid);
+    font-weight: normal;
+    margin-bottom: 0;
 }
-.options a {
-color: var(--color-accent-text);
-text-decoration: none;
-font-weight: bold;
-}
-.options a:hover {
-text-decoration: underline;
-}
+
 button {
-width: 100%;
-padding: 13px;
-border: none;
-border-radius: 10px;
-background: var(--color-app-bg);
-color: white;
-font-size: 17px;
-font-weight: bold;
-cursor: pointer;
-transition: .3s;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--cf-grad);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .2s;
 }
+
 button:hover {
-background: var(--color-sidebar-item-bg);
+    filter: brightness(1.08);
 }
+
 button:disabled {
-opacity: .6;
-cursor: not-allowed;
+    opacity: .6;
+    cursor: not-allowed;
 }
+
 .signup {
-margin-top: 25px;
-color:var(--color-accent-text);
+    margin-top: 25px;
+    color: var(--cf-text-mid);
+    font-size: 14px;
 }
+
 .signup a {
-color: var(--color-accent-text);
-text-decoration: none;
-font-weight: bold;
+    color: var(--cf-blue);
+    text-decoration: none;
+    font-weight: 600;
 }
+
 .signup a:hover {
-text-decoration: underline;
+    text-decoration: underline;
 }
+
 @media(max-width:600px) {
-.container {
-width: 100%;
-}
-form {
-padding: 25px;
-}
-.options {
-flex-direction: column;
-align-items: flex-start;
-gap: 15px;
-}
+    .container {
+        width: 100%;
+    }
+    form {
+        padding: 25px;
+    }
+    .options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
 }
 </style>
 </head>
@@ -176,7 +280,7 @@ Sign in to access your CampusFind account.
 <input type="checkbox" id="remember">
 <label for="remember">Remember Me</label>
 </div>
-<a href="Forget_Password.php">Forgot Password?</a>
+<a href="ForgetPassword.php" class="forgot-link">Forgot password?</a>
 </div>
 <button type="submit" id="submitBtn">Login</button>
 </form>
@@ -188,6 +292,7 @@ Don't have an account?
 </div>
 </div>
 <script src="theme.js"></script>
+<script src="js/csrf.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 const form = document.querySelector("form");
@@ -205,26 +310,21 @@ form.addEventListener("submit", async function (event) {
 event.preventDefault();
 
 const emailValue = email.value.trim();
-const passwordValue = password.value.trim();
+const passwordValue = password.value; // not trimmed: spaces may be part of the password
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 if (emailValue === "") { alert("Please enter your email."); email.focus(); return; }
 if (!emailPattern.test(emailValue)) { alert("Please enter a valid email address."); email.focus(); return; }
 if (passwordValue === "") { alert("Please enter your password."); password.focus(); return; }
-if (passwordValue.length < 6) { alert("Password must contain at least 6 characters."); password.focus(); return; }
 
 submitBtn.disabled = true;
 submitBtn.textContent = "Signing in...";
 
 try {
-const res = await fetch("api/login.php", {
-method: "POST",
-headers: { "Content-Type": "application/x-www-form-urlencoded" },
-body: new URLSearchParams({
+const res = await csrfPost("api/login.php", {
 email: emailValue,
 password: passwordValue,
 remember: remember.checked ? "true" : "false"
-})
 });
 const data = await res.json();
 
@@ -234,6 +334,9 @@ submitBtn.disabled = false;
 submitBtn.textContent = "Login";
 return;
 }
+
+// The session was regenerated on login, so use the new token from here on
+_csrf = data.csrf || null;
 
 alert("Login Successful!");
 window.location.href = "Home_Feed.php";
