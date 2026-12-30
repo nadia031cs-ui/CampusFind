@@ -1,14 +1,15 @@
 <?php
-// config/db.php — single shared MySQL connection (PDO)
+// config/db.php — InfinityFree MySQL connection (PDO)
 
-$DB_HOST = 'localhost';
-$DB_NAME = 'campusfind';
-$DB_USER = 'root';
-$DB_PASS = '';   // XAMPP default: empty password for root
+$DB_HOST = 'your-db-host';
+$DB_NAME = 'your-db-name';
+$DB_USER = 'your-db-username';
+$DB_PASS = 'your-db-password';
+$DB_PORT = 3306;
 
 try {
     $pdo = new PDO(
-        "mysql:host={$DB_HOST};dbname={$DB_NAME};charset=utf8mb4",
+        "mysql:host={$DB_HOST};port={$DB_PORT};dbname={$DB_NAME};charset=utf8mb4",
         $DB_USER,
         $DB_PASS,
         [
@@ -17,7 +18,12 @@ try {
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]
     );
+
 } catch (PDOException $e) {
     http_response_code(500);
-    die(json_encode(['success' => false, 'message' => 'Database connection failed.']));
+
+    die(json_encode([
+        'success' => false,
+        'message' => 'Database connection failed.'
+    ]));
 }
