@@ -20,6 +20,11 @@ if (!areFriends($myId, $other)) {
 $pdo->prepare('UPDATE messages SET is_read = 1 WHERE sender_id = ? AND receiver_id = ? AND is_read = 0')
     ->execute([$other, $myId]);
 
+// ...and the matching "sent you a message" notification, so the Notifications badge drops too
+$pdo->prepare("UPDATE notifications SET is_read = 1
+                WHERE recipient_id = ? AND type = 'message' AND link = ? AND is_read = 0")
+    ->execute([$myId, 'Messages.php?with=' . $other]);
+
 $stmt = $pdo->prepare(
     'SELECT id, sender_id, body, image_path, created_at FROM messages
      WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
