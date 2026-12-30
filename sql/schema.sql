@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS users (
     batch VARCHAR(20) DEFAULT NULL,
     photo VARCHAR(255) DEFAULT 'default-profile.png',
     bio VARCHAR(255) DEFAULT NULL,
+    role ENUM('user','admin') NOT NULL DEFAULT 'user',
+    is_banned TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -27,13 +29,16 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
+    post_type ENUM('Lost','Found') NOT NULL DEFAULT 'Lost',
     description TEXT NOT NULL,
     location VARCHAR(150) NOT NULL,
     item_date DATE NOT NULL,
     item_type ENUM('Electronics','Documents','Accessories','Books and Study Materials','Personal Items','Others') NOT NULL,
     image_path VARCHAR(255) DEFAULT NULL,
     likes_count INT NOT NULL DEFAULT 0,
+    status ENUM('approved','removed','pending') NOT NULL DEFAULT 'approved',  -- 'pending' = waiting for admin approval
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_items_status_created (status, created_at),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -92,3 +97,27 @@ CREATE TABLE IF NOT EXISTS messages (
     FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Batch 4: admin panel support (login rate limiting + feedback form)
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    ip_address VARCHAR(45) NOT NULL,
+    attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_time (email, attempted_at),
+    INDEX idx_ip_time (ip_address, attempted_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS feedback (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT DEFAULT NULL,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_feedback_read (is_read, created_at),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
