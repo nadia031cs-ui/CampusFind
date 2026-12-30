@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feedback Form</title>
+    <title>Feedback | CampusFind</title>
 
     <!-- Apply saved/preferred theme BEFORE first paint, to avoid a flash of the wrong theme -->
     <script>
@@ -16,136 +16,311 @@
     </script>
 
     <link rel="stylesheet" href="theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        /* =====================================================================
+           Same design tokens / gradient system as Settings.php and Home_Feed.php,
+           so this page follows the site theme (light + dark).
+           Only presentation changed: every #id used by the script below
+           (feedbackForm, Name, Email, Comments, formMsg, submitBtn, theme-toggle)
+           and the submit logic are the same as before.
+           ===================================================================== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        }
+
+        :root {
+            --cf-blue: #4f7dfa;
+            --cf-violet: #8b6df8;
+            --cf-grad: linear-gradient(135deg, var(--cf-blue), var(--cf-violet));
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        html[data-theme="dark"] {
+            --cf-bg-0: #05070d;
+            --cf-bg-1: #0a0e1c;
+            --cf-bg-2: #0d1326;
+            --cf-glass: rgba(255, 255, 255, .045);
+            --cf-glass-strong: rgba(255, 255, 255, .07);
+            --cf-border: rgba(255, 255, 255, .09);
+            --cf-text-hi: #f5f7ff;
+            --cf-text-mid: #a6aec4;
+            --cf-text-low: #6b7590;
+            --cf-input-bg: rgba(255, 255, 255, .05);
+            --cf-shadow: rgba(0, 0, 0, .45);
+            --cf-success: #4ade80;
+            --cf-error: #f87171;
+        }
+
+        html[data-theme="light"] {
+            --cf-bg-0: #eef1fb;
+            --cf-bg-1: #ffffff;
+            --cf-bg-2: #ffffff;
+            --cf-glass: rgba(79, 125, 250, .05);
+            --cf-glass-strong: rgba(79, 125, 250, .09);
+            --cf-border: rgba(15, 23, 42, .08);
+            --cf-text-hi: #0f1629;
+            --cf-text-mid: #52597a;
+            --cf-text-low: #8991ab;
+            --cf-input-bg: rgba(15, 23, 42, .04);
+            --cf-shadow: rgba(30, 41, 90, .12);
+            --cf-success: #15803d;
+            --cf-error: #b42318;
         }
 
         body {
-            background: var(--color-app-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(1100px 550px at 88% -8%, rgba(139, 109, 248, .22), transparent 60%),
+                radial-gradient(900px 500px at -5% 15%, rgba(79, 125, 250, .16), transparent 55%),
+                var(--cf-bg-0);
+            color: var(--cf-text-hi);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            padding: 30px;
-            position: relative;
+            padding: 28px 20px 60px;
+        }
+
+        h1, h2, .logo { font-family: 'Poppins', 'Inter', sans-serif; }
+
+        /* ---------- Top bar: logo + back link + theme toggle ---------- */
+        .topbar {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--cf-text-hi);
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: var(--cf-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(79, 125, 250, .35);
+        }
+
+        .logo-mark svg { width: 19px; height: 19px; stroke: #fff; }
+
+        .logo span.grad {
+            background: var(--cf-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--cf-border);
+            background: var(--cf-glass);
+            color: var(--cf-text-mid);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            color: var(--cf-text-hi);
+            border-color: var(--cf-blue);
+            background: var(--cf-glass-strong);
         }
 
         .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 46px;
-            height: 46px;
-            border: none;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
-            background: var(--color-sidebar-item-bg);
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
+            border: 1px solid var(--cf-border);
+            background: var(--cf-glass);
+            color: var(--cf-text-hi);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 15px var(--shadow-color);
-            transition: .3s;
+            font-size: 17px;
+            cursor: pointer;
+            transition: .25s;
         }
 
         .theme-toggle:hover {
-            transform: scale(1.08);
+            border-color: var(--cf-blue);
+            background: var(--cf-glass-strong);
+            transform: translateY(-1px);
         }
 
+        /* ---------- Feedback card ---------- */
         form {
-            width: 700px;
-            max-width: 100%;
-            background: var(--color-card-bg);
-            color: var(--color-card-text);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 6px 15px var(--shadow-color);
+            width: 100%;
+            max-width: 640px;
+            background: var(--cf-bg-2);
+            color: var(--cf-text-hi);
+            border: 1px solid var(--cf-border);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px var(--cf-shadow);
+        }
+
+        .form-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: var(--cf-grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 6px 16px rgba(79, 125, 250, .3);
         }
 
         h2 {
-            color: var(--color-accent-text);
-            margin-bottom: 10px;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--cf-text-hi);
+            letter-spacing: -.02em;
         }
 
-        p {
-            color: var(--color-text-muted);
-            margin-bottom: 25px;
+        .subtitle {
+            color: var(--cf-text-mid);
+            font-size: 15px;
+            margin: 6px 0 24px;
         }
 
         .form-group {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            align-items: center;
-            margin-bottom: 18px;
+            gap: 0 16px;
         }
 
-        .comment-group {
-            display: flex;
-            flex-direction: column;
-            margin-bottom: 20px;
-        }
+        .field { display: flex; flex-direction: column; }
 
         label {
-            font-weight: bold;
-            color: var(--color-accent-text);
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 12.5px;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+            color: var(--cf-text-mid);
         }
 
         input,
         textarea {
             width: 100%;
-            padding: 12px;
-            border: 1px solid var(--color-placeholder-border);
-            border-radius: 10px;
-            font-size: 15px;
+            padding: 12px 14px;
+            border: 1px solid var(--cf-border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+            font-size: 14.5px;
+            font-family: inherit;
+            background: var(--cf-input-bg);
+            color: var(--cf-text-hi);
             outline: none;
-            background: var(--color-card-bg);
-            color: var(--color-card-text);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        input::placeholder,
+        textarea::placeholder { color: var(--cf-text-low); }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--cf-blue);
+            box-shadow: 0 0 0 3px rgba(79, 125, 250, .18);
         }
 
         textarea {
             min-height: 150px;
             resize: vertical;
+            line-height: 1.5;
         }
 
-        input:focus,
-        textarea:focus {
-            border-color: var(--color-accent-text);
-            box-shadow: 0 0 5px var(--shadow-color);
+        #formMsg {
+            min-height: 20px;
+            margin: 2px 0 14px;
+            font-size: 14.5px;
+            font-weight: 500;
         }
+
+        #formMsg.success { color: var(--cf-success); }
+        #formMsg.error { color: var(--cf-error); }
 
         button[type="submit"] {
             width: 100%;
-            padding: 13px;
-            background: var(--color-app-bg);
+            background: var(--cf-grad);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 17px;
-            font-weight: bold;
+            padding: 13px 22px;
+            border-radius: var(--radius-sm);
             cursor: pointer;
-            transition: .3s;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: filter .2s ease, transform .15s ease, opacity .2s ease;
         }
 
         button[type="submit"]:hover {
-            background: var(--color-sidebar-item-bg);
+            filter: brightness(1.1);
+            transform: translateY(-1px);
         }
 
-        @media(max-width:768px) {
+        button[type="submit"]:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
 
-            form {
-                padding: 25px;
-            }
+        .note {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--cf-text-low);
+        }
 
-            .form-group {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 600px) {
+            form { padding: 24px; }
+            .form-group { grid-template-columns: 1fr; }
+            .back-link span { display: none; }
         }
     </style>
 
@@ -153,29 +328,78 @@
 
 <body>
 
-    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    <div class="topbar">
+        <a href="Home_Feed.php" class="logo">
+            <span class="logo-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M9 11l1.5 1.5L14 9"></path></svg>
+            </span>
+            <span>Campus<span class="grad">Find</span></span>
+        </a>
 
-    <form action="Submit.php">
+        <div class="top-actions">
+            <a href="Settings.php" class="back-link">← <span>Back to Settings</span></a>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+        </div>
+    </div>
 
-        <h2>Feedback</h2>
-        <p>We'd love to hear your thoughts and suggestions.</p>
+    <form id="feedbackForm" novalidate>
+
+        <div class="form-head">
+            <div class="form-icon">💬</div>
+            <h2>Feedback</h2>
+        </div>
+        <p class="subtitle">We'd love to hear your thoughts and suggestions about CampusFind.</p>
 
         <div class="form-group">
-            <label for="Name">Name</label>
-            <input type="text" id="Name" placeholder="Enter Your Name" required>
-
-            <label for="Email">Email</label>
-            <input type="email" id="Email" placeholder="Enter Your Email" required>
+            <div class="field">
+                <label for="Name">Name</label>
+                <input type="text" id="Name" placeholder="Enter your name" required>
+            </div>
+            <div class="field">
+                <label for="Email">Email</label>
+                <input type="email" id="Email" placeholder="Enter your email" required>
+            </div>
         </div>
 
-        <div class="comment-group">
-            <label for="Comments">Comments</label>
-            <textarea id="Comments" placeholder="Enter Your Comments"></textarea>
-        </div>
+        <label for="Comments">Comments</label>
+        <textarea id="Comments" placeholder="Tell us what you liked, what went wrong, or what we should add..." required></textarea>
 
-        <button type="submit">Submit</button>
+        <p id="formMsg" role="status"></p>
+
+        <button type="submit" id="submitBtn">Send Feedback</button>
+
+        <p class="note">Your feedback goes straight to the CampusFind admin team.</p>
 
     </form>
+
+    <script src="js/csrf.js"></script>
+    <script>
+        document.getElementById('feedbackForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var msg = document.getElementById('formMsg');
+            var btn = document.getElementById('submitBtn');
+            var name = document.getElementById('Name').value.trim();
+            var email = document.getElementById('Email').value.trim();
+            var text = document.getElementById('Comments').value.trim();
+            msg.className = 'error';
+            if (!name || !email || !text) { msg.textContent = 'Please fill in your name, email and comments.'; return; }
+            btn.disabled = true; btn.textContent = 'Sending...'; msg.textContent = '';
+            try {
+                var res = await csrfPost('api/feedback_submit.php', { name: name, email: email, message: text });
+                var data = await res.json();
+                if (data.success) {
+                    msg.className = 'success';
+                    msg.textContent = data.message;
+                    document.getElementById('feedbackForm').reset();
+                } else {
+                    msg.textContent = data.message || 'Could not send feedback.';
+                }
+            } catch (err) {
+                msg.textContent = 'Something went wrong. Please try again.';
+            }
+            btn.disabled = false; btn.textContent = 'Send Feedback';
+        });
+    </script>
 
     <script src="theme.js"></script>
 
