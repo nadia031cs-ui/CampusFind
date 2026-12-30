@@ -1,0 +1,29 @@
+/* LandingPage.css — base styles for intro.html
+   Linked before theme.css; intro.html's own <style> block still has the final say. */
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body { line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+img { max-width: 100%; height: auto; }
+
+a:focus-visible,
+button:focus-visible { outline: 3px solid #60A5FA; outline-offset: 2px; }
+
+button { font-family: inherit; }
+
+@media (max-width: 900px) {
+    .ContainerNav { flex-wrap: wrap; justify-content: center; }
+    nav ul { flex-wrap: wrap; justify-content: center; gap: 18px; }
+    .hero-h2 { font-size: 40px !important; }
+}
+
+@media (max-width: 600px) {
+    .hero { height: auto !important; min-height: 480px; }
+    .hero-h2 { font-size: 30px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+}
