@@ -39,7 +39,7 @@ if ($row = $incoming->fetch()) {
 try {
     $stmt = $pdo->prepare("INSERT INTO friend_requests (sender_id, receiver_id, status) VALUES (?, ?, 'pending')");
     $stmt->execute([$myId, $receiverId]);
-    createNotification($receiverId, 'friend', $_SESSION['username'] . ' sent you a friend request.', 'Friend_req.php');
+    createNotification($receiverId, 'friend', $_SESSION['username'] . ' sent you a friend request.', 'friends.php?tab=requests');
     echo json_encode(['success' => true, 'message' => 'Friend request sent.', 'status' => 'pending']);
 } catch (PDOException $e) {
     echo json_encode(['success' => false, 'message' => 'Friend request already sent.']);
