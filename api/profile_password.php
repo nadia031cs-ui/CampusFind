@@ -33,4 +33,8 @@ if (!password_verify($current, $user['password'])) {
 $hashed = password_hash($new, PASSWORD_DEFAULT);
 $pdo->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$hashed, $_SESSION['user_id']]);
 
+// Stay logged in here; every other session of this account is logged out on its next request
+session_regenerate_id(true);
+$_SESSION['pw_fp'] = passwordFingerprint($hashed);
+
 echo json_encode(['success' => true, 'message' => 'Password changed successfully!']);
