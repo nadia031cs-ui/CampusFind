@@ -458,7 +458,6 @@ button:hover{
         <label for="batch">Batch</label>
         <input type="text" id="batch" placeholder="Batch" value="<?php echo htmlspecialchars($me['batch'] ?? ''); ?>">
         <br>
-
    <a href="Forget_Password.php" style="
     display:inline-flex;
     align-items:center;
@@ -477,8 +476,26 @@ button:hover{
     🔒 Change Password
 </a>
 
-        <button type="submit">Save Changes</button>
+   <a href="reports.html" style="
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:20px;
+    margin-bottom:20px;
+    margin-left:10px;
+    padding:10px 16px;
+    background:var(--cf-grad);
+    color:white;
+    text-decoration:none;
+    border-radius:10px;
+    font-weight:bold;
+    font-size:14px;
+    transition:.3s;
+" onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='none'">
+    💬 Send Feedback
+</a>
 
+        <button type="submit">Save Changes</button>
     </form>
 
     </main>
