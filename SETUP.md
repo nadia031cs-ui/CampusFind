@@ -24,8 +24,8 @@
 4. Visit `http://localhost/campusfind/signup.php`, register, then log in at `Login.php`.
 
 ## What's NOT done yet
-- **Static/reference pages** (`aboutus.html`, `intro.html`, `University_Map.html`, `Table.html`, `XL.html`, `reports.html`, the `Floors/*.html` maps) are unchanged .html — links to them from the wired pages work, but they have no server logic and don't need any (they were never dynamic).
-- **`intro.html`** references a `LandingPage.css` that isn't in the project — pre-existing gap from before Batch 1, not something this batch touched. Add that file or point `intro.html` at `theme.css` only.
+- **Static/reference pages** (`aboutus.html`, `index.html`, `University_Map.html`, `Table.html`, `XL.html`, `reports.html`, the `Floors/*.html` maps) are unchanged .html — links to them from the wired pages work, but they have no server logic and don't need any (they were never dynamic).
+- **`index.html`** references a `LandingPage.css` that isn't in the project — pre-existing gap from before Batch 1, not something this batch touched. Add that file or point `index.html` at `theme.css` only.
 - **`default-profile.png`** is referenced (new signups, empty profile photos) but isn't included in the zip — add an actual image at the project root with that filename.
 - **True "forgot password" (logged-out, via email)** is still not implemented — `Forget_Password.php` is the *logged-in* "Change Password" flow, which is what the page's own markup/JS actually was. A real logged-out reset needs SMTP or a token-based flow; say the word if you want that added.
 - **FriendList.html / Friend_req.js / Friends.js / FindFriends.js / "extra codes.html"** were dead/duplicate files (not linked from any nav) — removed rather than wired.
@@ -45,4 +45,3 @@
 2. Start Apache + MySQL in the XAMPP control panel.
 3. Open `http://localhost/phpmyadmin`, run `sql/schema.sql` in the SQL tab (creates the DB and every table, safe to re-run — everything is `CREATE TABLE IF NOT EXISTS`).
 4. Visit `http://localhost/campusfind/signup.php`, register, then log in at `Login.php`.
-
