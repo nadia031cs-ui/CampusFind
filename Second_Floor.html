@@ -397,11 +397,11 @@
         <a href="Home_Feed.php" data-nav="home">Home Feed</a>
         <a href="Create_Post.php" data-nav="post">Post an Item</a>
         <a href="University_Map.html" data-nav="map">University Map</a>
-        <a href="Messages.php" data-nav="messages">Messages</a>
-        <a href="friends.php" data-nav="friends">Friends <span class="nav-badge" id="friendsBadge">0</span></a>
+        <a href="Messages.php" data-nav="messages">Messages <span class="nav-badge" data-badge="messages"></span></a>
+        <a href="friends.php" data-nav="friends">Friends <span class="nav-badge" id="friendsBadge"></span></a>
         <a href="profiledashboard.php" data-nav="profile">Profile</a>
         <a href="Settings.php" data-nav="settings">Settings</a>
-        <a href="Notifications.php" data-nav="notifications">Notifications <span class="nav-badge" id="navBadge">0</span></a>
+        <a href="Notifications.php" data-nav="notifications">Notifications <span class="nav-badge" id="navBadge"></span></a>
 
     </div>
 
@@ -512,65 +512,9 @@
                 }
             });
         });
-
-        // ============================================================
-        // Live Notification Badge
-        //
-        // Same real-time pattern used on Home_Feed.php / Notifications.php:
-        // poll api/notifications_list.php for the current unread count and
-        // keep the "Notifications" nav link's badge in sync.
-        // ============================================================
-
-        async function updateNavBadge() {
-            try {
-                const res = await fetch("api/notifications_list.php", { cache: "no-store" });
-                const data = await res.json();
-                const navBadge = document.getElementById("navBadge");
-                if (navBadge && data.success) {
-                    const unreadCount = Number(data.unreadCount) || 0;
-                    navBadge.textContent = unreadCount;
-                    navBadge.style.display = unreadCount === 0 ? "none" : "inline-block";
-                }
-            } catch (e) { /* non-fatal */ }
-        }
-
-        // ============================================================
-        // Live Friend-Request Badge
-        //
-        // Same real-time pattern used on Home_Feed.php / friends.php:
-        // poll api/friends_requests_list.php for the pending count and
-        // keep the "Friends" nav link's badge in sync.
-        // ============================================================
-
-        async function updateFriendsBadge() {
-            try {
-                const res = await fetch("api/friends_requests_list.php", { cache: "no-store" });
-                const data = await res.json();
-                const friendsBadge = document.getElementById("friendsBadge");
-                if (friendsBadge && data.success) {
-                    const count = Array.isArray(data.requests) ? data.requests.length : 0;
-                    friendsBadge.textContent = count;
-                    friendsBadge.style.display = count === 0 ? "none" : "inline-block";
-                }
-            } catch (e) { /* non-fatal */ }
-        }
-
-        // ---------- Initial load ----------
-        updateNavBadge();
-        updateFriendsBadge();
-
-        // ---------- Real-time / auto refresh every 15s ----------
-        setInterval(function () {
-            updateNavBadge();
-            updateFriendsBadge();
-        }, 15000);
-
-        // ---------- Refresh immediately whenever the tab regains focus ----------
-        window.addEventListener("focus", function () {
-            updateNavBadge();
-            updateFriendsBadge();
-        });
     </script>
+
+    <script src="navbadges.js"></script>
 
 </body>
 
