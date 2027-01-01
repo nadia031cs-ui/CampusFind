@@ -20,6 +20,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/remember.php';
+
+// Must run before the CSRF check and any login check
+rememberRestore();
 
 // Applies to every POST/PUT/DELETE that loads this file
 csrfEnforce();
