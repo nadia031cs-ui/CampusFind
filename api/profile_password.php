@@ -36,5 +36,7 @@ $pdo->prepare('UPDATE users SET password = ? WHERE id = ?')->execute([$hashed, $
 // Stay logged in here; every other session of this account is logged out on its next request
 session_regenerate_id(true);
 $_SESSION['pw_fp'] = passwordFingerprint($hashed);
+// Old remember tokens are now invalid; give this browser a fresh one if it had one
+if (rememberParseCookie()) rememberIssue((int) $_SESSION['user_id'], $hashed);
 
 echo json_encode(['success' => true, 'message' => 'Password changed successfully!']);
