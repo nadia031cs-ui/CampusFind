@@ -37,7 +37,7 @@ $messages = array_map(function ($r) use ($myId) {
     return [
         'id'        => (int) $r['id'],
         'fromMe'    => (int) $r['sender_id'] === (int) $myId,
-        'body'      => $r['body'] !== null ? h($r['body']) : null,
+        'body'      => $r['body'],   // raw on purpose: the page prints it with textContent
         'image'     => $r['image_path'] ? h($r['image_path']) : null,
         'createdAt' => $r['created_at'],
     ];
