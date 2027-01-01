@@ -40,6 +40,9 @@ $params = [];
 $where[]  = "(items.status = 'approved' OR (items.status = 'pending' AND items.user_id = ?))";
 $params[] = $_SESSION['user_id'];
 
+// Posts of banned users are hidden (they come back if the user is unbanned)
+$where[] = 'users.is_banned = 0';
+
 if ($type !== '')     { $where[] = 'items.post_type = ?'; $params[] = $type; }
 if ($category !== '') { $where[] = 'items.item_type = ?'; $params[] = $category; }
 if ($location !== '') { $where[] = 'items.location LIKE ?'; $params[] = $escapeLike($location); }
