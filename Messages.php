@@ -739,6 +739,8 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
         let conversations = [];
         let currentFriendId = null;
         let pollTimer = null;
+        let shownChat = "";   // what is currently drawn in the message box
+        let shownFriendId = null;
 
         function escapeHtml(str) {
             const div = document.createElement("div");
@@ -805,10 +807,29 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
             const res = await fetch("api/messages_thread.php?with=" + friendId);
             const data = await res.json();
             if (window.refreshNavBadges) window.refreshNavBadges(); // thread open marks messages read
+            // The user may have clicked another chat while this one was loading
+            if (friendId !== currentFriendId) return;
             if (!data.success) {
                 chatHeader.textContent = data.message || "Couldn't load this conversation.";
+                messagesBox.innerHTML = "";
+                shownChat = "";
+                shownFriendId = null;
                 return;
             }
+
+            // Nothing new: don't redraw, so the scroll position stays where it is
+            const snapshot = JSON.stringify([friendId, data.messages]);
+            if (snapshot === shownChat) {
+                loadConversations();
+                return;
+            }
+
+            // Jump to the bottom only for a newly opened chat, or if already near the bottom
+            const oldTop = messagesBox.scrollTop;
+            const stick = friendId !== shownFriendId ||
+                messagesBox.scrollHeight - oldTop - messagesBox.clientHeight < 80;
+            shownChat = snapshot;
+            shownFriendId = friendId;
 
             chatHeader.innerHTML = `
                 <div class="chat-header-inner">
@@ -824,6 +845,7 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
 
                 if (m.image) {
                     const img = document.createElement("img");
+                    if (stick) img.onload = () => { messagesBox.scrollTop = messagesBox.scrollHeight; };
                     img.src = m.image;
                     img.style.maxWidth = "220px";
                     img.style.borderRadius = "10px";
@@ -841,7 +863,7 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
                 messagesBox.appendChild(div);
             });
 
-            messagesBox.scrollTop = messagesBox.scrollHeight;
+            messagesBox.scrollTop = stick ? messagesBox.scrollHeight : oldTop;
 
             // clear the unread badge for this conversation locally, then refresh from server
             loadConversations();
@@ -876,6 +898,7 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
 
             messageInput.value = "";
             fileInput.value = "";
+            shownFriendId = null;   // after sending, always show the newest message
             openChat(currentFriendId);
         }
 
@@ -891,10 +914,14 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
         searchInput.addEventListener("keyup", renderChatList);
 
         loadConversations(openWithId || null);
-        pollTimer = setInterval(() => {
+        function refreshChat() {
+            // A hidden tab must not mark messages as read
+            if (document.hidden) return;
             if (currentFriendId) openChat(currentFriendId);
             else loadConversations();
-        }, 15000);
+        }
+        pollTimer = setInterval(refreshChat, 15000);
+        document.addEventListener("visibilitychange", refreshChat);
     </script>
 
 <script src="navbadges.js"></script>
