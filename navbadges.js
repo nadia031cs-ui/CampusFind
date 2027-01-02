@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var POLL_MS = 15000;
+  var POLL_MS = 5000;
 
   // make empty badges invisible even if a page's CSS forgot to hide them
   var style = document.createElement("style");
