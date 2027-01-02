@@ -920,7 +920,7 @@ $openWith = isset($_GET['with']) ? (int) $_GET['with'] : 0;
             if (currentFriendId) openChat(currentFriendId);
             else loadConversations();
         }
-        pollTimer = setInterval(refreshChat, 15000);
+        pollTimer = setInterval(refreshChat, 5000);
         document.addEventListener("visibilitychange", refreshChat);
     </script>
 
