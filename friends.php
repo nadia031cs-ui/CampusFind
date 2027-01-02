@@ -1128,7 +1128,7 @@ $me = currentUser();
         // Badges come from navbadges.js; only the open requests table refreshes itself here
         setInterval(function () {
             if (currentView === "requestsView") loadRequests();
-        }, 15000);
+        }, 5000);
 
         /* ---------- Initial load ----------
            If we were sent here from a notification (e.g. Notifications.php
