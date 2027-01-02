@@ -543,7 +543,7 @@ $me = currentUser();
         });
 
         // The request table still refreshes itself; badges come from navbadges.js
-        setInterval(loadRequests, 15000);
+        setInterval(loadRequests, 5000);
 
         loadRequests();
     </script>
